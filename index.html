@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rome Lads Trip</title>
+<meta name="claude:search" content="An interactive trip planner for seven friends: four days based in Rome with a day trip by car to Naples, built around a full-screen street map. Build each day stop by stop, choose walking, metro or taxi between them, play the day back on the map, and track spending, timing and walking distance against the budget. Includes a live clock, countdown, mosque locations with prayer times, the trip to Stansted and opening-hours checks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel app for seven mates: sleek, confident, quick to use on a phone
+   IDEA a live route map of Rome, like a transit app crossed with a Roman travel poster
+   PICTURE the real street map of Rome (OpenStreetMap) filling the screen, with each day's stops numbered and joined
+   COLOUR travertine ground, white streets, Tiber blue, pine-green parks; Roman red accent; one colour per stage
+   TYPE Cinzel for the wordmark only + Outfit for everything else
+   LAYOUT map full-bleed; stage tabs and cost pill float on top; plan panel floats left on laptop, bottom sheet on phone */
+:root{color-scheme:light dark;--ground:light-dark(#f2ede4,#121418);--sea:light-dark(#cfe2ef,#0a1019);--land:light-dark(#ece6db,#2a2e35);--landb:light-dark(#d1c6b6,#454a53);--road:light-dark(#ffffff,#2a2e36);--road2:light-dark(#fbe1ab,#3b3a32);--mw:light-dark(#f2b66a,#5c4a2c);--minor:light-dark(#fffdf9,#23262d);--park:light-dark(#cfe2bf,#1c2a20);--water:light-dark(#a7cfe9,#1b3650);--lm:light-dark(#e2c49c,#4a3c2a);--lms:light-dark(#b98d58,#7a6240);--ink:light-dark(#1b1a19,#f1ede8);--mut:light-dark(#6b645c,#a59d93);--glass:light-dark(rgba(255,255,255,.9),rgba(22,24,29,.9));--card:light-dark(#faf7f2,#1d2026);--line:light-dark(#e4ddd1,#33363d);--acc:light-dark(#c8372d,#ff6a55);--ok:light-dark(#1d7a45,#5fd08f);--warn:light-dark(#b35600,#ffb36b);--bad:light-dark(#c8372d,#ff6a55);--sc:#c8372d}
+:root{--lrd:light-dark(#ffffff,#5b626d);--ltr:light-dark(#f7d58e,#8c805c);--lmw:light-dark(#eea85a,#c08f4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--ink);font:15px/1.45 Outfit,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+a{color:var(--acc)}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;background:var(--ground);cursor:grab}
+#map{background:var(--sea)}#map.deep{background:var(--ground)}.eu-land2{fill:var(--ground);stroke:none;opacity:0}
+#map:active{cursor:grabbing}
+.top{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:stretch;z-index:6;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{flex:none;display:flex;align-items:center;padding:0 14px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;font:700 18px Cinzel,serif;letter-spacing:.02em}
+.tabs{flex:1;display:flex;gap:3px;overflow-x:auto;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:transparent;border-radius:10px;padding:5px 12px;min-height:44px;text-align:left;cursor:pointer;line-height:1.15}
+.tab b{display:block;font-size:14px;font-weight:600;white-space:nowrap}
+.tab span{font-size:12px;color:var(--mut);white-space:nowrap}
+.tab:hover{background:color-mix(in srgb,var(--line) 60%,transparent)}
+.tabs{position:relative}.tab{position:relative;z-index:1;transition:color .3s .08s}.tab[aria-selected=true]{color:#fff}.tab[aria-selected=true]:hover{background:transparent}
+.tind{position:absolute;left:0;top:4px;height:calc(100% - 8px);width:0;border-radius:10px;z-index:0;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.2,.4,1),width .5s cubic-bezier(.3,1.2,.4,1),background-color .5s}
+.tab[aria-selected=true] span{color:rgba(255,255,255,.85)}
+.cost{flex:none;display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 10px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:6px 14px;cursor:pointer;text-align:left;min-height:44px}
+.cost b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cost span{font-size:12px;color:var(--mut);white-space:nowrap}
+.cost i{grid-column:1/-1;height:5px;border-radius:3px;background:var(--line);overflow:hidden;display:block}
+.cost i::after{content:"";display:block;height:100%;width:var(--p);background:var(--mc,var(--ok));border-radius:3px;transition:width .4s}
+.cost.over{--mc:var(--bad)}.cost.over b{color:var(--bad)}
+.panel{position:fixed;left:10px;top:78px;bottom:10px;width:min(430px,calc(100% - 20px));background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;z-index:5;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.grip{display:none}
+.ph{padding:16px 18px 12px;border-bottom:1px solid var(--line);border-top:5px solid var(--sc);transition:border-color .5s}
+.ph h1{margin:0;font-size:26px;line-height:1.1;letter-spacing:-.01em;font-weight:700}
+.ph p{margin:3px 0 0;color:var(--mut)}
+.live{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.chip.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.pb{flex:1;overflow-y:auto;padding:12px 14px 24px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:transparent;border-radius:9px;min-height:38px;cursor:pointer;font-weight:600}
+.seg button{transition:background-color .3s,color .3s}.seg button[aria-pressed=true]{background:var(--sc);color:#fff}
+.play{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;min-height:44px}.play svg{width:16px;height:16px;fill:currentColor}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}.info b{font-size:14px}
+.info div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.info small{display:block;color:var(--mut);font-size:12px}
+.info b{font-size:15px;font-variant-numeric:tabular-nums}
+.pray{display:flex;justify-content:space-between;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:14px;font-size:13px}
+.pray span{text-align:center}.pray small{display:block;color:var(--mut);font-size:12px}.pray b{font-variant-numeric:tabular-nums}
+.slot{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.slot:first-of-type{border-top:0}
+.slot .t{font-weight:700;font-size:17px;color:var(--sc);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:1px}
+.slot h3{margin:0 0 4px;font-size:16px}
+.slot.now{background:color-mix(in srgb,var(--sc) 8%,transparent);border-radius:12px;padding-inline:6px}
+.slot.now h3::after{content:"Now";margin-left:8px;font-size:12px;color:#fff;background:var(--sc);border-radius:999px;padding:1px 8px;vertical-align:2px}
+.note{color:var(--mut);margin:0 0 4px}
+.opt{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:6px;transition:border-color .2s,box-shadow .2s}
+.opt.on{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 7%,var(--card))}
+.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 45%,transparent)!important}
+.opt{position:relative}.opt.has{min-height:76px}.opt.has .ol,.opt.has .meta{padding-right:88px}
+.th{position:absolute;top:8px;right:8px;width:72px;height:58px;border-radius:9px;object-fit:cover;background:var(--line);cursor:pointer}
+.phf{margin:6px 0 8px}.phf img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--line)}
+.phf figcaption{font-size:12px;color:var(--mut);margin-top:4px}.phf figcaption a{color:inherit}
+.pc .phf{margin:0 0 8px}.pop .dl a:last-child{white-space:nowrap}
+.peek{position:fixed;z-index:6;width:250px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 6px 10px;box-shadow:0 12px 30px rgba(0,0,0,.22);pointer-events:none}
+.peek[hidden]{display:none}.peek img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:8px;background:var(--line)}
+.peek b{display:block;padding:0 6px;font-size:15px}.peek span{display:block;padding:2px 6px 0;color:var(--mut);font-size:13px}.peek small{display:block;padding:4px 6px 0;color:var(--mut);font-size:12px}
+.attr button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0 0 0 2px;min-height:22px}
+.ol{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;cursor:pointer;min-height:44px}
+.ol input{width:18px;height:18px;margin:0;accent-color:var(--sc)}
+.ol b{font-weight:600}
+.pr{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:4px 6px;padding:0 10px 8px 42px;font-size:12.5px;color:var(--mut)}
+.tg{padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--line) 70%,transparent);color:var(--ink);white-space:nowrap}
+.tg.cert{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.tg.claimed{background:color-mix(in srgb,var(--warn) 18%,transparent)}
+.tg.unv{background:color-mix(in srgb,var(--bad) 16%,transparent)}
+.okc{color:var(--ok);white-space:nowrap}.badc{color:var(--bad);white-space:nowrap}
+details{padding:0 10px 8px 42px;font-size:14px}
+summary{cursor:pointer;color:var(--acc);font-weight:500;font-size:13px;min-height:28px;display:flex;align-items:center}
+details p{margin:4px 0}
+.lk{display:inline-flex;align-items:center;min-height:32px;margin-right:12px;font-weight:500;font-size:13.5px;white-space:nowrap}
+.skip{font-size:13px;color:var(--mut);padding:6px 10px 2px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.skip input{accent-color:var(--sc)}
+.fx{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.fxp{font-weight:700;font-size:13px;white-space:nowrap}
+.daytot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--sc);margin-top:10px;padding-top:10px;font-weight:700;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:13.5px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.chips button{display:inline-flex;align-items:center;gap:5px}.chips svg{width:15px;height:15px;fill:var(--cc,currentColor);flex:none}.chips button[aria-pressed=true] svg{fill:currentColor}
+.pc{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;margin-bottom:8px}
+.pc h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:10px}
+.pc p{margin:4px 0;color:var(--mut);font-size:14px}
+.btn{border:0;background:var(--sc);color:#fff;border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,.tab:focus-visible,.cost:focus-visible,input:focus-visible,summary:focus-visible,.chips button:focus-visible,.zm button:focus-visible,.seg button:focus-visible{outline:3px solid #e9a23b;outline-offset:2px}
+.big{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 14px}.prog i{display:block;height:100%;background:var(--sc)}
+.ck{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.ck input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--sc)}
+.ck b{font-weight:600}.ck small{display:block;color:var(--mut);font-size:13.5px}
+.ck.done b{text-decoration:line-through;color:var(--mut)}
+h2.g{font-size:13px;color:var(--mut);font-weight:600;margin:16px 0 2px}
+.tl{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 12px;margin:8px 0}
+.tl .tt{font-weight:700;color:var(--sc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl p{margin:0 0 10px}.tl small{color:var(--mut)}
+.status{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.status .bar{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}.status .bar i{display:block;height:100%;background:var(--sc)}
+.pop{position:fixed;top:78px;right:10px;width:min(370px,calc(100% - 20px));max-height:calc(100% - 90px);overflow-y:auto;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:18px;padding:16px;z-index:7;box-shadow:0 12px 36px rgba(0,0,0,.18)}
+.pop[hidden]{display:none}
+.pop h2{margin:0 0 2px;font-size:20px}
+.pop h2.g{font-size:13px;margin:16px 0 2px}
+.cb{display:grid;grid-template-columns:7em minmax(0,1fr) 4.4em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.cb .tr{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.cb .tr i{display:block;height:100%;border-radius:6px}
+.cb b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row input{flex:1 1 10em;min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);font-size:16px}
+.dl{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:14px}.dl b{white-space:nowrap}
+.zm{position:fixed;right:10px;bottom:28px;display:grid;gap:6px;z-index:4}
+.zm button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);font-size:20px;font-weight:600;cursor:pointer}
+.attr{position:fixed;right:10px;bottom:4px;font-size:12px;color:var(--mut);z-index:4;background:color-mix(in srgb,var(--ground) 70%,transparent);padding:1px 6px;border-radius:6px}
+.loader{position:fixed;inset:0;display:grid;place-items:center;z-index:3;color:var(--mut);font-size:15px;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:10px 16px;border-radius:12px;z-index:9;font-weight:500}
+.toast[hidden]{display:none}
+/* map */
+.l-park{fill:var(--park);stroke:none}.l-lake{fill:var(--water)}
+.l-river{fill:none;stroke:var(--water);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rd{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.l-motorway{stroke:var(--mw);stroke-width:3}.l-primary{stroke:var(--road2);stroke-width:2.6}.l-secondary{stroke:var(--road);stroke-width:2.2}.l-tertiary{stroke:var(--road);stroke-width:1.6}.l-minor{stroke:var(--minor);stroke-width:1;display:none}.l-pedestrian{stroke:var(--minor);stroke-width:1;stroke-dasharray:2 3;display:none}.l-runway{stroke:var(--mut);stroke-width:4}
+.z1 .l-minor{display:inline}.z3 .l-pedestrian{display:inline}
+.l-metro{fill:none;stroke-width:3.2;vector-effect:non-scaling-stroke;opacity:.85;stroke-linecap:round}
+.lmk{fill:var(--lm);stroke:var(--lms);stroke-width:1;vector-effect:non-scaling-stroke}
+.vat{fill:color-mix(in srgb,#e9a23b 10%,transparent);stroke:#c99a3b;stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.n-land{fill:var(--ground)}.n-sea{fill:var(--sea)}.n-isl{fill:var(--ground)}.l-fun{stroke:#8a5a2b;stroke-dasharray:4 3}
+.eu-land{fill:var(--land);stroke:var(--landb);stroke-width:.8;vector-effect:non-scaling-stroke}
+.mk{cursor:pointer}
+.mk text,.lab,.st text{font:600 12px Outfit,sans-serif;paint-order:stroke;stroke:var(--ground);stroke-width:3.5px;stroke-linejoin:round;fill:var(--ink)}
+.mk .num{fill:#fff;stroke:none;font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.mk .ml{display:none}
+.mk.on .ml,.mk.hl .ml,.z2 .mk.alt .ml,.z2 .mk.lay .ml{display:inline}
+.mk.dim{opacity:.35}
+.mk.hl circle.c{stroke-width:4}
+.st{display:none;pointer-events:none}.z2 .st{display:inline}
+.st circle{fill:var(--ground);stroke:var(--ink);stroke-width:1.5}
+.st text{font-size:11px;font-weight:500}
+.eul{font:600 13px Outfit,sans-serif;letter-spacing:.12em;fill:var(--mut);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--land);stroke-width:3px}
+.nb{font:600 13px Outfit,sans-serif;letter-spacing:.08em;fill:var(--mut);opacity:.8;text-anchor:middle;display:none;paint-order:stroke;stroke:var(--ground);stroke-width:3px;pointer-events:none}
+.z1 .nb{display:inline}
+.route{fill:none;stroke:var(--sc);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.routec{fill:none;stroke:var(--ground);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.arc{fill:none;stroke:var(--sc);stroke-width:3;stroke-dasharray:6 6}
+.pin{animation:pin .55s cubic-bezier(.3,1.5,.55,1) backwards}@keyframes pin{from{transform:scale(.01);opacity:0}}
+.fadein{animation:fadein .6s ease backwards}@keyframes fadein{from{opacity:0}}
+.draw{stroke-dasharray:1 1;animation:draw 1.4s cubic-bezier(.45,0,.2,1) backwards}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.car{pointer-events:none}
+#lonl{opacity:0;transition:opacity .5s;pointer-events:none}.zl #lonl{opacity:1}
+#lonl .l-primary{stroke:var(--lrd);stroke-width:1.2}#lonl .l-trunk{stroke:var(--ltr);stroke-width:2.2}#lonl .l-motorway{stroke:var(--lmw);stroke-width:3}#lonl .l-river{stroke-width:5}
+.drv,.drvc,.drvd{fill:none;stroke-linecap:round;stroke-linejoin:round}.drvc{stroke:color-mix(in srgb,var(--sc) 55%,#000);stroke-width:8.5}.drv{stroke:var(--sc);stroke-width:5}.drvd{stroke:var(--sc);stroke-width:3.5;stroke-dasharray:.5 7}
+.bub{pointer-events:none;display:none}.zl .bub{display:inline}.bub rect{fill:var(--card);stroke:var(--sc);stroke-width:1.5}.bub text{font:700 15px Outfit,sans-serif;fill:var(--ink)}.bub .b2{font:500 12px Outfit,sans-serif;fill:var(--mut)}
+.shd{display:none;pointer-events:none}.zl .shd{display:inline}.shd text{font:700 11px Outfit,sans-serif;text-anchor:middle;dominant-baseline:central}
+.tw{font:600 12px Outfit,sans-serif;fill:var(--mut);text-anchor:middle;display:none;paint-order:stroke;stroke:var(--land);stroke-width:3px;pointer-events:none}.tw.big{font-size:15px;letter-spacing:.12em}.z1 .tw.it{display:none}.zl .tw{display:inline}.zl .eul{display:none}
+.drv-h{display:flex;align-items:center;gap:12px}.drv-h .ic{width:34px;height:34px;fill:var(--sc);flex:none}.drv-h .big small{font-size:18px;font-weight:500}.drv-h .dm{color:var(--mut);font-size:14px;line-height:1.3}
+#ov{pointer-events:none}#ov .mk{pointer-events:auto}
+select{font:inherit;color:inherit}
+.clock{flex:none;display:flex;align-items:center;gap:8px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:6px 12px;cursor:pointer;text-align:left;min-height:44px;transition:border-color .3s,box-shadow .3s}
+.clock svg{width:22px;height:22px;fill:var(--sc);flex:none}
+.clock b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.clock small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.clock.sim{border-color:var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 30%,transparent)}.clock.sim svg{animation:spin 1.6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.lbar{position:fixed;top:78px;left:450px;right:70px;display:flex;flex-wrap:wrap;gap:6px;z-index:4;pointer-events:none}
+.lbar[hidden]{display:none}.lbar>*{pointer-events:auto}
+.lbar button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:5px 12px 5px 9px;min-height:36px;cursor:pointer;font-size:13px;font-weight:500;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:background-color .2s,color .2s,border-color .2s}
+.lbar svg{width:15px;height:15px;fill:var(--cc);flex:none;transition:fill .2s}
+.lbar button[aria-pressed=true]{background:var(--cc);color:#fff;border-color:var(--cc)}.lbar button[aria-pressed=true] svg{fill:#fff}
+button.pray{width:100%;align-items:center;cursor:pointer;text-align:center;transition:border-color .2s}button.pray:hover{border-color:#0f8a7a}
+.pray .pi{width:18px;height:18px;fill:#0f8a7a;flex:none}
+.dsum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.dsum span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.wbar{border:1px solid color-mix(in srgb,var(--warn) 55%,var(--line));background:color-mix(in srgb,var(--warn) 10%,var(--card));border-radius:12px;padding:6px 12px;margin-bottom:10px;font-size:13.5px}.wbar p{margin:3px 0}
+.wn{color:var(--bad);font-weight:500}
+.hint{font-size:13.5px;margin:0 0 10px}
+.tlv{list-style:none;margin:0 0 12px;padding:0}
+.sp{border:1px solid var(--line);border-radius:12px;background:var(--card);transition:border-color .25s,box-shadow .25s}
+.sp.fx{background:color-mix(in srgb,var(--line) 30%,var(--card))}
+.sp.now,.sp.play{border-color:var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 28%,transparent)}
+.sh{display:grid;grid-template-columns:46px 30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px}
+.tm{font-weight:700;color:var(--sc);font-variant-numeric:tabular-nums;font-size:15px}
+.ci{width:30px;height:30px;border-radius:50%;background:var(--cc);display:grid;place-items:center}.ci svg{width:17px;height:17px;fill:#fff}
+.sm b{display:block;font-weight:600;line-height:1.25}.sm small{display:block;color:var(--mut);font-size:12.5px;line-height:1.3}
+.sp .meta,.sp details{padding:0 10px 8px 64px}
+.sa{display:flex;align-items:center;gap:4px;padding:0 10px 8px 64px}
+.sa button{border:1px solid var(--line);background:transparent;border-radius:8px;min-width:36px;min-height:32px;cursor:pointer;font-size:13px;font-weight:600}
+.sa button:hover:not(:disabled){border-color:var(--sc)}.sa button:disabled{opacity:.3;cursor:default}
+.dv{font-size:12.5px;color:var(--mut);min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums}.sx{flex:1}
+.lg,.wt{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 0 6px 64px;font-size:13px}
+.lg::before,.wt::before{content:"";position:absolute;left:32px;top:0;bottom:0;border-left:2px dotted color-mix(in srgb,var(--sc) 55%,transparent)}
+.lg.m-pt::before,.lg.m-car::before{border-left-style:solid}.lg.m-taxi::before{border-left-style:dashed}
+.lg small{flex-basis:100%;color:var(--mut);font-size:12px}
+.lopts{display:flex;flex-wrap:wrap;gap:4px}
+.lopts button{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:32px;padding:2px 10px 2px 7px;font-size:12.5px;cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color .2s,color .2s}
+.lopts svg,.lm svg{width:15px;height:15px;fill:currentColor;flex:none}
+.lopts button[aria-pressed=true]{background:var(--sc);color:#fff;border-color:var(--sc)}
+.lm{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.wt{color:var(--mut);font-size:12.5px}.wt .lk{font-size:12.5px;min-height:28px}
+button.lk{border:0;background:none;color:var(--acc);padding:0;cursor:pointer;font:inherit;font-weight:500;font-size:13.5px}
+.addb{width:100%;margin-bottom:4px}
+.insn{background:color-mix(in srgb,var(--sc) 9%,var(--card));border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13.5px;margin:0 0 10px}
+.ptabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.ptabs button{border:0;background:transparent;border-radius:9px;min-height:36px;cursor:pointer;font-weight:600;transition:background-color .25s,color .25s}.ptabs button[aria-selected=true]{background:var(--sc);color:#fff}
+details.dd{padding:2px 0;border-bottom:1px dashed var(--line);font-size:14px}.dd summary{display:flex;justify-content:space-between;gap:10px;color:var(--ink);font-size:14px;font-weight:400}.dd summary b{white-space:nowrap}
+.it{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0 2px 12px}.it small{display:block;color:var(--mut);font-size:12px}.it b{white-space:nowrap;font-weight:500}
+.row select,.row input[type=time]{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);font-size:15px}.row select{flex:1 1 12em}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}.fld input{color:var(--ink)}
+.tday{border-top:1px solid var(--line);padding:8px 0 4px}.tday h3{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}.tday h3 b{font-variant-numeric:tabular-nums;white-space:nowrap}.tday p{margin:2px 0;font-size:13.5px}
+.ptimes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.ptimes div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}.ptimes small{display:block;color:var(--mut);font-size:12px}.ptimes b{font-variant-numeric:tabular-nums;font-size:17px}
+.ptimes .nx{border-color:#0f8a7a;background:color-mix(in srgb,#0f8a7a 14%,var(--card))}
+.ukopt label{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:6px;cursor:pointer}
+.ukopt label:has(input:checked){border-color:var(--sc);background:color-mix(in srgb,var(--sc) 7%,var(--card))}
+.ukopt input{accent-color:var(--sc);margin:3px 0 0;width:18px;height:18px}.ukopt small{display:block;color:var(--mut);font-size:13px}
+.leg,.legc{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.legc{stroke:var(--ground);stroke-width:7.5;opacity:.85}.legc.m-walk{opacity:0}
+.leg{stroke:var(--sc);stroke-width:3.5}.leg.m-walk{stroke-dasharray:.1 7;stroke-width:4.5}.leg.m-taxi{stroke-dasharray:9 6}.leg.m-pt,.leg.m-taxi{opacity:.6}.legc.m-pt,.legc.m-taxi{opacity:.45}.leg.m-car{stroke:color-mix(in srgb,var(--sc) 60%,#000);stroke-width:4.5}
+.walker{pointer-events:none}
+.pk,.pkc{fill:none;stroke-linecap:round;stroke-linejoin:round}.pkc{stroke:color-mix(in srgb,#c98a00 50%,#000);stroke-width:7}.pk{stroke:#e8a600;stroke-width:4}
+.pmb{margin-bottom:12px}.pmb .seg{margin-bottom:6px}.pmr{display:flex;flex-wrap:wrap;gap:4px 16px}.pmr .lk,.gban .lk{font-size:13.5px}
+.gban{background:color-mix(in srgb,#c98a00 12%,var(--card));border:1px solid color-mix(in srgb,#c98a00 45%,var(--line));border-radius:12px;padding:8px 10px;font-size:13.5px;line-height:1.5}.gban .lk{margin-left:6px}
+.gst{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13.5px;margin:6px 0 4px}.gdf{margin:4px 0;padding-left:18px;font-size:13px;color:var(--mut)}.gi .row{margin-top:4px}
+.lopts button:disabled{opacity:.4;cursor:default}
+.onw{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:2px}.onw>span{font-size:12px;color:var(--mut)}
+.onw button{display:inline-flex;align-items:center;gap:4px;border:1px dashed color-mix(in srgb,#c98a00 70%,var(--line));background:color-mix(in srgb,#c98a00 8%,var(--card));border-radius:999px;min-height:30px;padding:2px 10px 2px 7px;font-size:12.5px;cursor:pointer;transition:background-color .2s,border-color .2s}
+.onw button{max-width:100%;white-space:nowrap}.onw .onn{overflow:hidden;text-overflow:ellipsis}.onw small{flex:none}
+.onw button:hover{border-style:solid;background:color-mix(in srgb,#c98a00 16%,var(--card))}.onw svg{width:14px;height:14px;fill:var(--cc);flex:none}.onw small{color:var(--mut)}
+.mk .wr{fill:none;stroke:#c98a00;stroke-width:2.5;stroke-dasharray:3 3;animation:wspin 6s linear infinite}@keyframes wspin{to{stroke-dashoffset:-30}}
+.prow{display:flex;gap:6px;align-items:stretch;margin-bottom:14px}.prow .pray{flex:1;margin:0}.prow.col .pray{display:none}
+.pmoon{flex:none;width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;display:grid;place-items:center;transition:border-color .2s}.pmoon:hover{border-color:#0f8a7a}
+.pmoon svg{width:20px;height:20px;fill:#0f8a7a;transition:transform .35s}.prow.col .pmoon svg{transform:rotate(-30deg)}
+.toast button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;margin-left:12px;min-height:28px;padding:0}
+.clock:focus-visible,.pmoon:focus-visible,.onw button:focus-visible,.lbar button:focus-visible,.lopts button:focus-visible,.sa button:focus-visible,.ptabs button:focus-visible,button.pray:focus-visible,button.lk:focus-visible,.toast button:focus-visible,select:focus-visible{outline:3px solid #e9a23b;outline-offset:2px}
+@media(max-width:720px){
+.brand{display:none}
+.top{flex-wrap:wrap;top:8px;left:8px;right:8px}
+.tabs{flex:1 1 100%;order:2}
+.cost{position:fixed;top:70px;right:8px;padding:4px 10px;min-height:40px}
+.cost b{font-size:18px}
+.panel{left:0;right:0;top:auto;bottom:0;width:100%;height:var(--sh,46%);border-radius:18px 18px 0 0;transition:height .25s}
+.grip{display:block;border:0;background:transparent;width:100%;height:24px;cursor:pointer;position:relative;flex:none}
+.grip::after{content:"";position:absolute;left:50%;top:9px;width:42px;height:5px;border-radius:3px;background:var(--mut);opacity:.5;transform:translateX(-50%)}
+.ph{padding:2px 16px 10px}
+.ph h1{font-size:21px}
+.zm{bottom:calc(var(--sh,46%) + 10px)}
+.attr{bottom:calc(var(--sh,46%) + 2px);left:8px;right:auto;max-width:205px}
+.th{width:58px;height:50px}.opt.has .ol,.opt.has .meta{padding-right:72px}.opt.has{min-height:68px}
+.pop{top:120px}
+.clock{position:fixed;top:70px;left:8px;padding:4px 10px;min-height:40px}.clock b{font-size:17px}.clock svg{width:18px;height:18px}
+.lbar{top:118px;left:8px;right:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 0 4px}.lbar::-webkit-scrollbar{display:none}.lbar button{flex:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg id="map" role="application" aria-label="Map of Rome and Naples with the trip stops">
+<defs>
+<symbol id="i-sight" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5zM4 20h16v-2H4zM6 17V9.5h2.2V17zM10.9 17V9.5h2.2V17zM15.8 17V9.5H18V17z"/></symbol>
+<symbol id="i-food" viewBox="0 0 24 24"><path d="M5 2h1.6v6h1.2V2h1.6v6h1.2V2h1.6v7.2A3 3 0 0 1 10 12v10H8V12a3 3 0 0 1-3-2.8zM16 2c2.3 0 3.4 2.4 3.4 6.4V13h-1.6v9h-2V2z"/></symbol>
+<symbol id="i-dessert" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0zM7 11h10l-5 11z"/></symbol>
+<symbol id="i-view" viewBox="0 0 24 24"><path d="M2 18h20v2.2H2zM12 8a6.5 6.5 0 0 1 6.5 6.5h-13A6.5 6.5 0 0 1 12 8zM11 2h2v4h-2zM3.6 6.2l1.4-1.4 2.6 2.6-1.4 1.4zM16.4 7.4l2.6-2.6 1.4 1.4-2.6 2.6z"/></symbol>
+<symbol id="i-prayer" viewBox="0 0 24 24"><path d="M14.5 2.5a9.5 9.5 0 1 0 7 15.6A7.8 7.8 0 1 1 14.5 2.5z"/></symbol>
+<symbol id="i-fun" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7L12 17.2 5.7 20.9l1.7-7L2 9.2l7.1-.6z"/></symbol>
+<symbol id="i-air" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3l9.5 8.4H18.6V21h-4.8v-6h-3.6v6H5.4v-9.6H2.5z"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.6 10.6 6.4 5.9A2.2 2.2 0 0 1 8.5 4.5h7a2.2 2.2 0 0 1 2.1 1.4l1.8 4.7A2.4 2.4 0 0 1 21.5 13v5h-1.8v1.6a1.4 1.4 0 0 1-2.8 0V18H7.1v1.6a1.4 1.4 0 0 1-2.8 0V18H2.5v-5a2.4 2.4 0 0 1 2.1-2.4zM6.7 10.4h10.6l-1.3-3.5a.8.8 0 0 0-.7-.5H8.7a.8.8 0 0 0-.7.5zM6.2 13.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM17.8 13.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path d="M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><path d="M12 2c-4.42 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h12v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-6H6V6h5zm5.5 6c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6h-5V6h5z"/></symbol>
+<symbol id="i-taxi" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5H15V3H9v2H6.5c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M17 6h-2V3c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v3H7c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2 0 .55.45 1 1 1s1-.45 1-1h6c0 .55.45 1 1 1s1-.45 1-1c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM9.5 18H8V9h1.5v9zm3.25 0h-1.5V9h1.5v9zm.75-12h-3V3.5h3V6zM16 18h-1.5V9H16v9z"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></symbol>
+</defs>
+<g id="world"><g id="eu"></g><g id="rome" style="display:none"></g><g id="nap" style="display:none"></g></g>
+<g id="ov"><g id="ovr"></g><g id="ovm"></g></g>
+</svg>
+<div class="loader" id="loader">Loading the map of Rome…</div>
+
+<div class="top">
+<div class="brand">Roma 27</div>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Trip stages"></nav>
+<button class="clock" id="clock" aria-haspopup="dialog" aria-expanded="false"><svg aria-hidden="true"><use href="#i-clock"/></svg><span><b id="clk">--:--</b><small id="clks">Rome time</small></span></button>
+<button class="cost" id="cost" aria-haspopup="dialog" aria-expanded="false"><b id="cpp">£0</b><span id="cof">of £250 each</span><i id="cbar" style="--p:0%"></i></button>
+</div>
+
+<div class="lbar" id="lbar" role="group" aria-label="Show on the map" hidden></div>
+
+<aside class="panel" id="panel">
+<button class="grip" id="grip" aria-label="Resize the plan panel"></button>
+<div class="ph" id="ph"></div>
+<div class="pb" id="pb"></div>
+</aside>
+
+<div class="pop" id="pop" role="dialog" aria-label="Budget breakdown" hidden></div>
+<div class="zm"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit this stage" style="font-size:15px">⤢</button></div>
+<div class="attr">© OpenStreetMap contributors · <button id="pcred" aria-expanded="false">Photo credits</button></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js" integrity="sha512-M7nHCiNUOwFt6Us3r8alutZLm9qMt4s9951uo8jqO4UwJ1hziseL6O3ndFyigx6+LREfZqnhHxYjKRJ8ZQ69DQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+{
+/* ---------- data ---------- */
+const DEP=Date.UTC(2027,0,21,6,20),ARR=Date.UTC(2027,0,21,8,45),RDEP=Date.UTC(2027,0,24,19,5),RARR=Date.UTC(2027,0,24,21,45);
+const STN=[51.8893,0.2617],UKHOME=[51.62,-0.18],CIAP=[41.7994,12.5949],HOME=[41.9164,12.4587],HOMEQ='41.9164,12.4587',BRIN=[40.8462,14.28031];
+const CAP=250,SIXT=[41.89922,12.50281],MTIP='Listed in OpenStreetMap. Opening and prayer times aren’t listed, so check before you go.';
+const STAGES=[
+{id:'pre',lab:'Pre-flight',sub:'Now to 20 Jan',c:'#6b645c',map:'eu',title:'Before you fly',dek:'Bookings, documents and the countdown.'},
+{id:'out',lab:'Flight out',sub:'Thu 06:20',c:'#3b6fd8',map:'eu',title:'Flight out',dek:'Uber or drive to Stansted, then Ryanair direct to Rome Ciampino.'},
+{id:'thu',lab:'Thursday',sub:'21 Jan · arrive',c:'#c8372d',map:'rome',d:21,wd:4,title:'Thursday 21 January',dek:'Land, bus to Termini and leave the bags, the Colosseum, check in from 15:00, then dinner in the old Jewish Ghetto.'},
+{id:'fri',lab:'Friday',sub:'22 Jan · Naples',c:'#1d7a45',map:'rome',city:'nap',d:22,wd:5,title:'Friday 22 January',dek:'Sixt car at 08:00, then Naples: Jumu’ah, the original pizza, the old town and sunset on the bay.'},
+{id:'sat',lab:'Saturday',sub:'23 Jan',c:'#d98419',map:'rome',d:23,wd:6,title:'Saturday 23 January',dek:'Car back to Sixt at 08:00, the Vatican, sunset on the Gianicolo and dinner at Seu Pizza Illuminati.'},
+{id:'sun',lab:'Sunday',sub:'24 Jan · fly home',c:'#6a4fc0',map:'rome',d:24,wd:0,title:'Sunday 24 January',dek:'Sunrise on Monte Mario, out of the Airbnb by 10:00, the Pope’s Angelus at noon, then the airport.'},
+{id:'home',lab:'Fly home',sub:'Sun 20:05',c:'#3b6fd8',map:'eu',title:'Flight home',dek:'Ryanair to Stansted, then home.'}];
+const CATS={food:['Food','#1d7a45','i-food'],sight:['Sights','#c8372d','i-sight'],walk:['Walks & hikes','#8a5a2b','i-walk'],view:['Views','#d98419','i-view'],photo:['Photo spots','#0f6fb0','i-photo'],dessert:['Dessert','#c2477f','i-dessert'],fun:['Activities','#6a4fc0','i-fun'],prayer:['Mosques','#0f8a7a','i-prayer'],park:['Car','#3b6fd8','i-car'],air:['Airport','#3b6fd8','i-air'],home:['Airbnb','#1b1a19','i-home'],bag:['Luggage','#5a6b7d','i-bag']};
+const POIS={
+home:{n:'Your Airbnb',cat:'home',ll:HOME,d:'Your Airbnb in Prati, near Monte Mario and the Vatican. Check-in from 15:00. The pin is approximate; the host sends the exact address.'},
+cia:{n:'Rome Ciampino Airport',cat:'air',ll:CIAP,d:'Small airport 15 km south-east of the centre. Car hire desks are in arrivals.'},
+colosseum:{n:'Colosseum, Forum & Palatine',cat:'sight',ll:[41.8902,12.4922],p:18,du:135,wk:3,h:{all:'08:30-16:30'},src:'Official site',d:'One 24-hour ticket covers the Colosseum (levels 1 and 2), the Roman Forum and Palatine Hill.',tip:'Winter hours: last entry 15:30 and the park shuts at 16:30. Book a timed slot for seven on the official site, since resellers charge more.',url:'https://ticketing.colosseo.it/en/',tags:['Book ahead']},
+campidoglio:{n:'Campidoglio terrace',cat:'view',ll:[41.8929,12.4836],p:0,du:20,d:'Michelangelo’s square on the Capitoline Hill. Walk round the side of the town hall for the view down over the Forum.',tip:'It sits outside the paid site, so it still works after the Forum closes.'},
+circus:{n:'Circus Maximus',cat:'sight',ll:[41.8861,12.4851],p:0,du:20,d:'The old chariot-racing track, now a long grassy dip under the Palatine ruins.'},
+pantheon:{n:'Pantheon',cat:'sight',ll:[41.8986,12.4769],ext:1,p:7,du:25,h:{all:'09:00-19:00'},ap:1,src:'Ticket price 2026',d:'A 2,000-year-old temple with an open hole in the top of the dome. The ticket went up from €5 to €7 in 2026.',tip:'Last entry is about 30 minutes before closing. The queue moves quickly.'},
+navona:{n:'Piazza Navona',cat:'sight',ll:[41.8992,12.4731],p:0,du:20,d:'Long oval square with Bernini’s Four Rivers fountain. Better after dark.'},
+trevi:{n:'Trevi Fountain',cat:'sight',ll:[41.9009,12.4833],du:15,pf:m=>(m>=1320||m<540)?0:2,d:'Getting down to the basin costs €2 from 09:00 to 22:00 (since February 2026). After 22:00 it’s free, and looking from the square is always free.',tip:'One coin over your left shoulder with your right hand.'},
+spanish:{n:'Spanish Steps',cat:'sight',ll:[41.9060,12.4828],p:0,du:15,d:'135 steps from Piazza di Spagna up to Trinità dei Monti.',tip:'Sitting on the steps gets you fined.'},
+frigidarium:{n:'Frigidarium',cat:'dessert',ll:[41.8985,12.4697],p:4,du:15,h:{all:'11:00-00:30'},ap:1,d:'Takeaway gelato near Navona. Ask for it dipped in chocolate.',tip:'Gelato is alcohol-free apart from the odd rum or zabaione flavour; ask if unsure.'},
+giolitti:{n:'Giolitti',cat:'dessert',ll:[41.9007,12.4777],p:4,du:20,h:{all:'07:30-00:00'},ap:1,d:'Gelato bar by the Pantheon, open since about 1900, with 40-odd flavours.'},
+fatamorgana:{n:'Fatamorgana Trastevere',cat:'dessert',ll:[41.8875,12.4692],p:4,du:15,h:{all:'12:00-23:00'},ap:1,d:'Gelato in odd natural flavours. The Trastevere branch is the good one.'},
+vatmus:{n:'Vatican Museums & Sistine Chapel',cat:'sight',ll:[41.9065,12.4536],p:25,du:180,wk:3,h:{all:'08:00-20:00',0:'closed'},src:'Official site',d:'Long corridors of maps, tapestries and Raphael rooms, ending at Michelangelo’s Sistine Chapel ceiling. Closed on Sundays.',tip:'€20 plus a €5 online booking fee. Take the 08:30 slot; last entry is 18:00. Knees and shoulders covered.',url:'https://tickets.museivaticani.va/',tags:['Book ahead']},
+stpeters:{n:'St Peter’s Basilica',cat:'sight',ll:[41.9022,12.4539],ext:1,p:0,du:60,h:{all:'07:00-18:00'},ap:1,d:'The largest church in the world, with Michelangelo’s Pietà just inside the door. Free after a security check.',tip:'Winter closing is between 17:00 and 18:00. The security queue is shortest at lunchtime.'},
+dome:{n:'Climb St Peter’s dome',cat:'view',ll:[41.9017,12.4532],p:10,du:60,h:{all:'07:30-16:45'},ap:1,d:'551 steps to the top of the dome and the widest view in Rome. €10 by stairs, €15 with the lift part of the way, paid on the spot.',tip:'Closes earlier in winter. The last stretch is narrow and leans with the dome.'},
+mosque:{n:'Grand Mosque of Rome',cat:'prayer',ll:[41.93537,12.49487],p:0,du:60,d:'Europe’s largest mosque, designed by Paolo Portoghesi (1995).',tip:'About 25 minutes by taxi from the Airbnb, or the train from Flaminio to Campi Sportivi. On Friday you’re in Naples.'},
+bridge:{n:'Ponte Sant’Angelo',cat:'view',ll:[41.9019,12.4666],p:0,du:15,d:'Bernini’s bridge of angels, with Castel Sant’Angelo behind and St Peter’s dome down the river.'},
+castel:{n:'Castel Sant’Angelo',cat:'sight',ll:[41.9031,12.4663],ext:1,p:16,du:75,h:{all:'09:00-19:30',1:'closed'},ap:1,d:'Hadrian’s tomb, later a papal fortress, with a rooftop terrace facing St Peter’s.'},
+gianicolo:{n:'Gianicolo hill walk',cat:'walk',ll:[41.8916,12.4614],p:0,du:40,wk:2,d:'Climb from Trastevere up Via Garibaldi and the steps past the Fontanone to the terrace on the Janiculum hill. The whole city is below you at sunset.',tip:'About 15 to 20 minutes uphill. Sunset is around 17:15.'},
+trastevere:{n:'Trastevere lanes',cat:'walk',ll:[41.8894,12.4703],p:0,du:45,wk:1.5,d:'Ivy on the walls, cobbled lanes and the mosaics of Santa Maria in Trastevere. Busy and loud at night.'},
+pincio:{n:'Pincio terrace',cat:'view',ll:[41.9113,12.4785],p:0,du:20,d:'Balcony above Piazza del Popolo looking across the rooftops to St Peter’s.'},
+borghese:{n:'Villa Borghese gardens',cat:'walk',ll:[41.9130,12.4853],p:0,du:45,wk:2,d:'Rome’s central park: pine avenues, a lake and rowing boats.'},
+forno:{n:'Forno Campo de’ Fiori',cat:'food',ll:[41.8955,12.4720],p:5,du:20,h:{all:'07:30-14:30,16:45-20:00',0:'closed'},ap:1,tags:['Veg'],d:'Bakery known for pizza bianca and pizza rossa sold by weight.'},
+keyhole:{n:'Aventine Keyhole & Orange Garden',cat:'view',ll:[41.8833,12.4787],p:0,du:30,d:'Look through the Knights of Malta door to see St Peter’s dome at the end of a hedge tunnel, then the orange trees and Tiber terrace next door.'},
+gladiator:{n:'Gladiator school',cat:'fun',ll:[41.8706,12.5017],p:70,du:120,d:'Two hours of training on the Appian Way with tunic and practice sword, finishing in a mini tournament.',tip:'Prices vary a lot between booking sites (about €40 to €150 each). Book direct and read recent reviews.'},
+olimpico:{n:'Football at the Olimpico',cat:'fun',ll:[41.9341,12.4547],p:45,du:150,d:'Roma or Lazio, if either is at home that weekend. Matchday 21 dates weren’t fixed when this was made.',url:'https://www.legaseriea.it/en',tags:['Check fixtures']},
+callisto:{n:'Catacombs of San Callisto',cat:'sight',ll:[41.8587,12.5114],p:10,du:60,h:{all:'09:00-12:00,14:00-17:00',3:'closed'},d:'Underground galleries on the Appian Way where early popes were buried. Guided tour included.',tip:'Usually shut for winter maintenance from late January. Check before you go.'},
+sebastiano:{n:'Catacombs of San Sebastiano',cat:'sight',ll:[41.8556,12.5157],p:10,du:50,h:{all:'09:15-17:15',1:'closed'},ap:1,d:'Guided tour of the galleries and Roman tombs under the basilica of San Sebastiano. Open on Sundays.'},
+appia:{n:'Appian Way walk',cat:'walk',ll:[41.8519,12.5193],p:0,du:75,wk:3.5,d:'The original Roman road, paving stones and all, lined with tombs and umbrella pines. No cars on Sundays.'},
+acquedotti:{n:'Park of the Aqueducts',cat:'walk',ll:[41.8455,12.562],p:0,du:60,wk:3,d:'Arches of two Roman aqueducts running across open fields. Flat and easy, about 3 km there and back.',tip:'Ten minutes’ drive from the Appian Way. Free and always open.'},
+montemario:{n:'Monte Mario hike to the Zodiaco',cat:'walk',ll:[41.92357,12.45273],p:0,du:70,wk:2,d:'Rome’s highest hill starts a few streets from the Airbnb. Paths climb through the nature reserve, including 19 switchbacks on old tuff stones, to the Zodiaco terrace with the whole city laid out to the south.',tip:'Roughly 1.5 km and 120 m of climbing each way, so allow an hour and a half there and back with time at the top. Muddy after rain: wear trainers with grip.',url:'https://www.turismoroma.it/en/places/monte-mario-nature-reserve'},
+nonnabetta:{n:'Nonna Betta',cat:'food',ll:[41.89275,12.47812],p:32,du:90,h:{all:'12:00-15:00,18:45-22:45',2:'closed'},ap:1,src:'Turismo Roma: about €30, wine not included',tags:['Fish','Veg','Kosher'],d:'Roman Jewish cooking in the old Ghetto. Order the fried artichokes (carciofi alla giudia) and fried salt cod, then a fish pasta. The kitchen is kosher, so there’s no pork on the menu.',tip:'Ask which dishes are made with wine. The fried artichokes and fried fish aren’t. Closed on Tuesdays only. Book for seven.',url:'https://www.turismoroma.it/en/hospitality/nonna-betta'},
+margutta:{n:'Il Margutta',cat:'food',ll:[41.90951,12.4783],p:32,du:90,h:{all:'12:00-15:30,19:00-23:00'},ap:1,src:'OpenTable: around €30; dinner costs more than lunch',tags:['Veg'],d:'Rome’s first vegetarian restaurant (1979), in an arty room on Via Margutta near Piazza del Popolo. A five-course vegan tasting menu gets good reviews.',tip:'Lunch is a cheaper buffet. Ask the waiter to point out anything cooked with wine.'},
+derbelli:{n:'Osteria der Belli',cat:'food',ll:[41.88987,12.4708],p:35,du:90,h:{all:'12:30-15:00,19:00-23:30'},ap:1,src:'Dishes €10 to €16 (Rome guides)',tags:['Fish'],d:'Sardinian seafood in Trastevere: spaghetti with clams, grilled squid, octopus with potatoes, sea bass carpaccio. Rated 4.3 on Google from over a thousand reviews.',tip:'Ask for the clams “senza vino” (without wine), as most kitchens add a splash. Tiramisù usually has marsala or rum in it. Book for seven.'},
+seu:{n:'Seu Pizza Illuminati',cat:'food',ll:[41.87969,12.46841],p:25,du:80,h:{all:'19:00-00:00',6:'12:00-15:30,19:00-00:00'},ap:1,src:'50 Top Pizza and Intravel: €12 to €30',tags:['Veg','Fish'],d:'One of the most talked-about pizzerias in Rome. Creative Neapolitan-style pizzas with plenty of veg and fish toppings.',tip:'Evenings only on most days, and it fills up, so book.'},
+pizzarium:{n:'Pizzarium (Bonci)',cat:'food',ll:[41.9067,12.44666],p:13,du:35,h:{all:'11:00-22:00'},ap:1,src:'Restaurant Guru: €10 to €20',tags:['Veg','Fish'],d:'Gabriele Bonci’s pizza by the slice, sold by weight, five minutes from the Vatican Museums exit. Toppings change all day and plenty have no meat.',tip:'Mostly standing room. Three or four pieces is lunch. Ask what’s on each tray, since some have pork.'},
+termhalal:{n:'Termini Halaal Food',cat:'food',hal:'cert',ll:[41.9004,12.5006],p:12,du:60,h:{all:'11:00-23:00'},ap:1,d:'Pakistani curries, biryani and grills on Piazza dei Cinquecento. Zabihah lists it as fully halal with a certificate on show.',url:'https://www.zabihah.com/'},
+shawarma:{n:'Shawarma Station',cat:'food',hal:'claimed',ll:[41.8962,12.4996],p:10,du:45,h:{all:'12:00-23:30'},ap:1,d:'Lebanese shawarma, falafel and rice plates near Termini, going for years.'},
+boualam:{n:'Chez Boualam',cat:'food',hal:'claimed',ll:[41.8958,12.4993],p:10,du:50,h:{all:'11:00-00:00'},ap:1,d:'Via di San Martino ai Monti 29. Halal pizza, kebabs and burgers, no alcohol. Ten minutes’ walk from the Colosseum.'},
+peri:{n:'Peri Peri Grill',cat:'food',hal:'claimed',ll:[41.9029,12.5044],p:12,du:45,h:{all:'06:30-01:00'},ap:1,d:'Via Marghera, by Termini. Peri-peri chicken, burgers, pizza and pasta. One guide says the meat is halal-sourced.'},
+halvat:{n:'Halal Vatican Food',cat:'food',hal:'claimed',ll:[41.9005,12.4553],p:12,du:50,h:{all:'11:00-23:00'},ap:1,d:'Via di Porta Cavalleggeri 19, five minutes from St Peter’s. No alcohol; Pakistani, Indian and Italian dishes.'},
+halrt:{n:'Halal Roma Trastevere',cat:'food',hal:'unv',ll:[41.8894,12.4747],p:25,du:75,h:{all:'12:00-23:00'},ap:1,d:'Via della Lungaretta 95. Halal Roman food, including carbonara made with beef instead of pork, according to one guide.'},
+brin:{n:'Parcheggio Brin',city:'nap',cat:'park',ll:[40.8462,14.28031],p:0,du:15,d:'Big guarded car park by the port, outside the camera-controlled traffic zones (ZTL).',tip:'Online prices range from about €8 to €12 for the day. Check the rate at the barrier.'},
+napmosque:{n:'Moschea di Napoli (Piazza Mercato area)',city:'nap',cat:'prayer',ll:[40.84822,14.26658],p:0,du:75,d:'Naples has no large purpose-built mosque. The Moschea di Napoli is one of several small mosques around Piazza Mercato (others are on Via Soprammuro and Via Lavinaio), the area where much of the city’s Muslim community lives and shops.',tip:'Confirm the exact place and Jumu’ah time before the trip; ask in the halal shops on Via Lavinaio if you’re unsure on the day. The prayer times on this page switch to Naples for Friday.'},
+michele:{n:'L’Antica Pizzeria da Michele',city:'nap',cat:'food',ll:[40.84975,14.26335],p:8,du:60,h:{all:'10:30-23:00'},ap:1,src:'2026 Naples guide: €6.50 a pizza',tags:['Veg'],d:'Open since 1870 and only two pizzas on the menu, margherita and marinara, both meat-free. Ten minutes’ walk from Piazza Mercato.',tip:'No bookings. Take a numbered ticket at the door and wait to be called. The queue looks worse than it is.'},
+sorbillo:{n:'Gino e Toto Sorbillo',city:'nap',cat:'food',ll:[40.85039,14.25534],p:10,du:60,h:{all:'12:00-15:30,19:00-23:30'},ap:1,src:'Estimate: €6 to €12 a pizza',tags:['Veg','Fish'],d:'The best-known pizzeria on Via dei Tribunali. Huge, blistered pizzas with lots of meat-free choices.',tip:'Expect a crowd outside. Put a name down and walk the street while you wait.'},
+spacca:{n:'Spaccanapoli & San Gregorio Armeno',city:'nap',cat:'walk',ll:[40.8500,14.2575],p:0,du:45,wk:1.5,d:'The dead-straight street that cuts through the old town, and the alley of shops selling nativity figures (including footballers).'},
+sansevero:{n:'Cappella Sansevero',city:'nap',cat:'sight',ll:[40.8493,14.25492],p:12,du:40,h:{all:'09:00-19:00'},src:'Official site: €12',d:'Small chapel holding Giuseppe Sanmartino’s Veiled Christ (1753), a marble body under a marble veil so thin it looks like cloth.',tip:'Booking is compulsory and opens 60 days ahead. There’s a reduced ticket for young people (about €8 for 18 to 25s in one guide), so bring ID.',url:'https://www.museosansevero.it/en/opening-hours-and-fees',tags:['Book ahead']},
+sotterranea:{n:'Napoli Sotterranea',city:'nap',cat:'sight',ll:[40.85108,14.25685],p:15,du:80,h:{all:'10:00-18:00'},ap:1,src:'Ticket sites: about €15',d:'Guided tour 40 m under the old town: Greek quarries, a Roman aqueduct and wartime shelters, with one squeeze down a narrow candlelit passage.',tip:'English tours run through the day. Skip it if anyone hates tight spaces.'},
+plebiscito:{n:'Piazza del Plebiscito & Galleria Umberto',city:'nap',cat:'sight',ll:[40.8359,14.2485],p:0,du:30,d:'The city’s biggest square, with the Royal Palace on one side, and the glass-roofed 1890s shopping arcade round the corner.'},
+lungomare:{n:'Seafront walk to Castel dell’Ovo',city:'nap',cat:'walk',ll:[40.8283,14.2477],p:0,du:50,wk:2,d:'Flat walk along Via Partenope with Vesuvius across the bay, out to the old castle on its rock. Free to walk in.',tip:'Sunset in Naples is about 17:05.'},
+santelmo:{n:'Castel Sant’Elmo & the Pedamentina steps',city:'nap',cat:'walk',ll:[40.8435,14.2391],p:7,du:100,wk:2,d:'Funicular up to Vomero, a walk round the star-shaped castle walls for the widest view of the bay, then down the Pedamentina: hundreds of old steps back into town.',tip:'Castle entry about €5, plus the funicular. Hours vary, so check. The steps are steep and slippery when wet.'},
+maradona:{n:'Maradona mural',city:'nap',cat:'sight',ll:[40.8414,14.24525],p:0,du:20,d:'The famous mural of Diego Maradona in the Spanish Quarter, now a small shrine of scarves, shirts and candles.'},
+mary:{n:'Pasticceria Mary',city:'nap',cat:'dessert',ll:[40.8388,14.2493],p:2.5,du:10,d:'Kiosk at the Via Toledo entrance to the Galleria Umberto. Sfogliatelle (crisp shell pastry filled with sweet ricotta) still warm from the oven.',tip:'Skip the babà. It’s soaked in rum.'},
+attanasio:{n:'Sfogliatelle Attanasio',city:'nap',cat:'dessert',ll:[40.85322,14.26893],p:2.5,du:15,d:'Bakery by the central station that a lot of Neapolitans swear by for sfogliatelle. Five minutes from the car park.',tip:'Good for a bag for the drive home. Again, no babà (rum).'},
+pignatelli:{n:'Ostaria Pignatelli',city:'nap',cat:'food',ll:[40.83393,14.23548],p:32,du:90,src:'Michelin lowest price band; fried cod €16 (Scatti di Gusto)',tags:['Fish','Veg','Michelin Bib Gourmand'],d:'Michelin Bib Gourmand trattoria on the Riviera di Chiaia, a few minutes from the seafront. Neapolitan classics like fried cod with friarielli and big plates of seafood pasta.',tip:'Book for seven. Ask for seafood pasta without wine.'},
+anticacapri:{n:'Antica Capri',city:'nap',cat:'food',ll:[40.83889,14.24739],p:30,du:90,src:'Scatti di Gusto: fish for about €30',tags:['Fish'],d:'Old-style fish trattoria in the Spanish Quarter, close to the Maradona mural.',tip:'Ask for clams or mussels without wine.'},
+nennella:{n:'Trattoria Nennella',city:'nap',cat:'food',ll:[40.84461,14.24977],p:18,du:75,src:'Gambero Rosso: €15 set menu',tags:['Cheap','Loud'],d:'Naples institution where the waiters shout, sing and dance between tables, and the set menu costs about €15.',tip:'No bookings, closed Sundays. The set menu ends with limoncello, so say no to that, and pick the fish or veg dishes, since a lot of the menu is meat.'},
+pompeii:{n:'Pompeii',city:'nap',cat:'sight',ll:[40.7489,14.4848],p:20,du:180,wk:5,h:{all:'09:00-17:00'},ap:1,src:'Guides: about €20',d:'The Roman town buried by Vesuvius in AD 79: streets, houses, bakeries and the forum. About 30 minutes’ drive south of Naples.',tip:'Winter hours are 09:00 to 17:00 with last entry at 15:30, so it only fits if you drop the old town. Book on the official site.',url:'https://pompeiisites.org/en/'},
+vesuvius:{n:'Vesuvius crater walk',city:'nap',cat:'walk',ll:[40.8225,14.4269],p:13,du:180,wk:4,ap:1,src:'Estimate; check the park site',d:'Drive up to the car park at about 1,000 m, then walk a gravel path to the rim of the crater.',tip:'Tickets are online only with timed slots, and the park shuts without notice in wind, rain or snow. Winter hours are short. Only works instead of the city.',url:'https://www.parconazionaledelvesuvio.it/'},
+sixt:{n:'Sixt, Roma Termini',cat:'park',ll:SIXT,p:0,du:30,d:'Sixt desk at Via Giovanni Giolitti 34, on the south side of Termini station. Open 08:00 to 20:00 every day.',tip:'Cars go back to the Sixt car park at Via Marsala 53 (first floor), on the north side of the station. Return it full.',url:'https://www.sixt.co.uk/car-hire/italy/rome/rome-termini-train-station/'},
+angelus:{n:'Pope’s Angelus, St Peter’s Square',cat:'sight',ll:[41.90223,12.45736],p:0,du:40,d:'At noon on Sundays the Pope appears at a top-floor window of the Apostolic Palace, on the right of the square, says a short prayer and blesses the crowd. Free, no ticket.',tip:'Only when the Pope is in Rome. Get there by 11:45 and stand on the right-hand side of the square.'},
+vittoriano:{n:'Altare della Patria (Vittoriano)',cat:'view',ll:[41.8947,12.48318],ext:1,p:0,du:30,h:{all:'09:30-19:30'},ap:1,d:'The huge white monument on Piazza Venezia. The front steps and terraces are free and look over the Forum and down Via del Corso.',tip:'A glass lift goes up to the roof terrace for a 360° view. It costs extra, so check the price on the day.'},
+bocca:{n:'Mouth of Truth',cat:'photo',ll:[41.88826,12.48154],p:0,du:20,h:{all:'09:30-17:50'},ap:1,d:'Old stone face in the porch of Santa Maria in Cosmedin. Put your hand in its mouth for the photo; the legend says it bites liars.',tip:'Expect a short queue and a donation box.'},
+argentina:{n:'Largo di Torre Argentina',cat:'sight',ll:[41.8957,12.4768],p:0,du:15,d:'Sunken square with four Roman temples, next to the spot where Julius Caesar was stabbed. You look down from the railings for free, and a colony of cats lives in the ruins.'},
+turtle:{n:'Turtle Fountain, Piazza Mattei',cat:'photo',ll:[41.89383,12.47758],p:0,du:10,d:'Small fountain from the 1580s: four bronze boys pushing turtles up into the basin, in a quiet square on the edge of the Ghetto.'},
+popolo:{n:'Piazza del Popolo',cat:'photo',ll:[41.91075,12.47635],p:0,du:20,d:'Huge oval square with an Egyptian obelisk and twin churches. The Pincio terrace right above it has the classic view back over the square.'},
+coronari:{n:'Via dei Coronari',cat:'photo',ll:[41.90045,12.47259],p:0,du:15,wk:.5,d:'Straight, quiet street of antique shops between Piazza Navona and the river. Nicest at dusk when the lamps come on.'},
+sisto:{n:'Ponte Sisto',cat:'photo',ll:[41.89235,12.47075],p:0,du:10,d:'Footbridge from Campo de’ Fiori to Trastevere, with St Peter’s dome down the river.'},
+conciliazione:{n:'Via della Conciliazione',cat:'photo',ll:[41.9024,12.4615],p:0,du:10,d:'The long straight avenue up to St Peter’s. Stand in the middle near the river end for the classic shot of the dome.'},
+tiberina:{n:'Tiber Island',cat:'photo',ll:[41.89046,12.47679],p:0,du:15,d:'The only island in the Tiber, reached by Ponte Fabricio, a Roman bridge from 62 BC still in use. Take the steps down to the riverside path for the best angle.'},
+oppio:{n:'Colosseum from Colle Oppio',cat:'view',ll:[41.89172,12.49595],p:0,du:15,d:'Park on the hill just north of the Colosseum. From the railings by Via Nicola Salvi you look straight down on it, with far fewer people than at the bottom.'},
+sciarra:{n:'Galleria Sciarra',cat:'photo',ll:[41.89981,12.48205],p:0,du:10,h:{all:'08:00-19:00',0:'closed',6:'closed'},ap:1,d:'Hidden glass-roofed courtyard painted floor to ceiling with Art Nouveau figures. Free, five minutes from the Trevi Fountain.',tip:'The gate is usually open in office hours on weekdays only, so check.'},
+galborghese:{n:'Galleria Borghese',cat:'sight',ll:[41.91411,12.49211],p:17,du:120,h:{all:'09:00-19:00',1:'closed'},ap:1,src:'Official site: about €15 plus €2 booking',d:'Bernini’s marble statues, including Apollo and Daphne, and a room of Caravaggios, in a villa in the Borghese gardens.',tip:'Booking is compulsory for a two-hour slot. Closed on Mondays.',tags:['Book ahead']},
+regoli:{n:'Pasticceria Regoli',cat:'dessert',ll:[41.89486,12.5009],p:4,du:15,h:{all:'06:30-20:00',2:'closed'},ap:1,d:'Bakery near Termini, open since 1916 and famous for maritozzi: soft buns split open and filled with whipped cream.',tip:'Ten minutes on foot from the Sixt desk. Closed on Tuesdays.'},
+trapizzino:{n:'Trapizzino, Trastevere',cat:'food',ll:[41.89146,12.46991],p:9,du:25,h:{all:'12:00-01:00'},ap:1,tags:['Veg'],d:'Pockets of pizza dough stuffed with Roman stews, on Piazza Trilussa. A few fillings are vegetarian, like aubergine parmigiana.',tip:'Most fillings are meat, so ask which ones aren’t.'},
+trionfale:{n:'Mercato Trionfale',cat:'food',ll:[41.9093,12.45275],p:6,du:30,h:{all:'07:00-14:00',0:'closed'},ap:1,tags:['Market'],d:'Rome’s biggest covered food market, ten minutes from the Airbnb: fruit, bread, cheese, fish counters and cheap snacks.',tip:'Closed on Sundays, so do the shopping for Sunday breakfast here on Saturday.'},
+baitunnoor:{n:'Baitun Noor, Ottaviano',cat:'prayer',ll:[41.90879,12.45445],p:0,du:30,d:'Small prayer centre ten minutes’ walk from the Airbnb.',tip:MTIP},
+alhuda:{n:'Moschea Al Huda, Centocelle',cat:'prayer',ll:[41.87775,12.56799],p:0,du:45,d:'One of Rome’s bigger mosques, on Via dei Frassini in Centocelle, in the east of the city.',tip:'About 40 minutes from the centre by Metro C or bus. '+MTIP},
+masjeed:{n:'Masjeed-E-Rome, Torpignattara',cat:'prayer',ll:[41.87996,12.54132],p:0,du:30,d:'Islamic cultural centre on Via Gabrio Serbelloni in Torpignattara, a neighbourhood full of South Asian shops and cafés.',tip:MTIP},
+imammahdi:{n:'Associazione Islamica Imam Mahdi',cat:'prayer',ll:[41.87668,12.53046],p:0,du:30,d:'Islamic association on Via Norcia, in the east of the city.',tip:MTIP},
+baitulhamd:{n:'Baitul Hamd, Via dell’Airone',cat:'prayer',ll:[41.86629,12.59544],p:0,du:30,d:'Islamic cultural centre in the eastern suburbs.',tip:MTIP},
+musalla1:{n:'Prayer room (name not listed)',cat:'prayer',ll:[41.87846,12.54416],p:0,du:30,d:'Marked as a Muslim place of worship in OpenStreetMap, with no name or other details.',tip:MTIP},
+portanolana:{n:'Porta Nolana fish market',city:'nap',cat:'sight',ll:[40.84907,14.26866],p:0,du:30,h:{all:'08:00-14:00'},ap:1,tags:['Fish','Market'],d:'Street market under a medieval city gate: fish stalls, buckets of clams and octopus, and a lot of shouting. It sits between the car park and Piazza Mercato.',tip:'Mornings only. Try a cuoppo, a paper cone of fried seafood, for a few euros.'},
+toledostn:{n:'Toledo metro station',city:'nap',cat:'photo',ll:[40.84244,14.24887],p:1.5,du:15,d:'Deep metro station lined with blue mosaics around a huge light well, so it feels like being under the sea. Often called the most beautiful metro station in Europe.',tip:'You need a €1.50 ticket to get through the gates, so ride a stop to make it count.'},
+echia:{n:'Monte Echia viewpoint',city:'nap',cat:'view',ll:[40.83123,14.24792],p:0,du:30,d:'Quiet terrace on the hill where Naples began, looking down on Castel dell’Ovo, the bay and Vesuvius.',tip:'Steep steps up from Pizzofalcone. There is also a public lift from Via Santa Lucia when it’s running.'},
+gambrinus:{n:'Gran Caffè Gambrinus',city:'nap',cat:'dessert',ll:[40.83672,14.24851],p:5,du:25,h:{all:'07:00-23:00'},ap:1,d:'Grand old café next to Piazza del Plebiscito, open since 1860. Coffee and a sfogliatella at the bar.',tip:'Sitting at a table costs more than standing at the bar. Skip the babà, which is soaked in rum.'},
+catacombsg:{n:'Catacombs of San Gennaro',city:'nap',cat:'sight',ll:[40.86378,14.24706],p:11,du:75,h:{all:'10:00-17:00'},ap:1,src:'Estimate; check the official site',d:'Two floors of early Christian tombs and frescoes under the Sanità district, shown on guided tours run by young people from the neighbourhood.',tip:'Tours leave on the hour. It’s a 20-minute walk uphill from the old town, or a short taxi.'},
+concettina:{n:'Concettina ai Tre Santi',city:'nap',cat:'food',ll:[40.85743,14.25232],p:12,du:60,ap:1,src:'Estimate: €6 to €14 a pizza',tags:['Veg'],d:'Family pizzeria in the Sanità district that keeps turning up on Italy’s top pizza lists. Goes well with the catacombs.',tip:'Queues at peak times; put your name down.'},
+starita:{n:'Pizzeria Starita',city:'nap',cat:'food',ll:[40.85592,14.24638],p:10,du:60,ap:1,src:'Estimate: €5 to €12 a pizza',tags:['Veg'],d:'Pizzeria in Materdei since 1901, known for its fried montanara starters as well as the baked pizzas.'},
+portalba:{n:'Antica Pizzeria Port’Alba',city:'nap',cat:'food',ll:[40.84937,14.25171],p:10,du:60,ap:1,src:'Estimate',tags:['Veg','Fish'],d:'Says it’s the oldest pizzeria in the world (1738). Under the Port’Alba arch with its bookstalls, by Piazza Dante.'},
+pescheria:{n:'Pescheria Azzurra (fried fish)',city:'nap',cat:'food',ll:[40.84663,14.24711],p:10,du:30,ap:1,tags:['Fish'],d:'Fishmonger in the Pignasecca street market that fries paper cones of anchovies, squid and prawns to eat standing up.',tip:'Best in the morning and at lunch; the market winds down in the afternoon.'},
+friggitoria:{n:'Friggitoria Vomero',city:'nap',cat:'food',ll:[40.84282,14.23282],p:4,du:20,ap:1,tags:['Veg','Cheap'],d:'Fried snacks on Via Cimarosa, by the top of the funicular in Vomero: potato croquettes, rice balls, courgette flowers.',tip:'Some rice balls have meat in them; the croquettes and fried dough are safe.'},
+jorit:{n:'San Gennaro mural by Jorit',city:'nap',cat:'photo',ll:[40.85013,14.26065],p:0,du:10,d:'Giant face of the city’s patron saint across the side of a building in Forcella, painted by the street artist Jorit.'},
+duomo:{n:'Naples Cathedral',city:'nap',cat:'sight',ll:[40.85265,14.25977],ext:1,p:0,du:25,h:{all:'08:30-13:30,14:30-19:30'},ap:1,d:'The Duomo, which keeps the blood of San Gennaro. The gold baroque treasury chapel is on the right.'},
+gesunuovo:{n:'Piazza del Gesù Nuovo',city:'nap',cat:'photo',ll:[40.84707,14.25178],p:0,du:15,d:'Square at the west end of Spaccanapoli. The church front is covered in pointed stone diamonds, and a tall baroque spire stands in the middle.'},
+santachiara:{n:'Santa Chiara cloister',city:'nap',cat:'sight',ll:[40.84592,14.2532],p:7,du:40,h:{all:'09:30-17:30',0:'10:00-14:30'},ap:1,src:'Estimate; check on the day',d:'Cloister garden lined with benches and columns covered in hand-painted yellow and blue tiles.'},
+galleriaprincipe:{n:'Galleria Principe di Napoli',city:'nap',cat:'photo',ll:[40.85243,14.25033],p:0,du:10,d:'Smaller and quieter twin of the Galleria Umberto, with an iron and glass roof, next to the archaeological museum.'},
+castelnuovo:{n:'Castel Nuovo (Maschio Angioino)',city:'nap',cat:'sight',ll:[40.83831,14.25329],p:7,du:50,h:{all:'08:30-18:30'},ap:1,src:'Estimate; check on the day',d:'Medieval castle by the port with a white marble triumphal arch squeezed between two round towers.'},
+trajan:{n:'Trajan’s Markets & the Imperial Forums',cat:'sight',ll:[41.8953,12.486],p:0,du:25,d:'The curved brick front of Trajan’s Markets and the ruins of the Imperial Forums, seen free from the railings along Via dei Fori Imperiali. Five minutes from the Colosseum.',tip:'The museum inside the markets costs extra; the view from the street is most of it.'},
+costantino:{n:'Arch of Constantine',cat:'photo',ll:[41.88976,12.49067],p:0,du:10,d:'Triumphal arch from AD 315, right next to the Colosseum. Free to walk round, and it frames the Colosseum nicely from the Palatine side.'},
+capitoline:{n:'Capitoline Museums',cat:'sight',ll:[41.89289,12.48276],p:16,du:120,h:{all:'09:30-19:30'},ap:1,src:'Estimate; check the official site',d:'Rome’s oldest public museum, on the Campidoglio: the bronze she-wolf, the giant head of Constantine, the bronze horseman Marcus Aurelius, and a tunnel with a view over the Forum.',tip:'The tunnel between the two buildings has the Forum view, so don’t skip it.'},
+marcello:{n:'Theatre of Marcellus',cat:'sight',ll:[41.89195,12.47968],p:0,du:15,d:'Roman theatre from 13 BC with a Renaissance palace and flats built into its upper storeys. On the edge of the Ghetto, free to see from the path around it.'},
+sbminerva:{n:'Santa Maria sopra Minerva & the elephant',cat:'sight',ll:[41.89799,12.47837],p:0,du:20,h:{all:'08:00-20:00',6:'10:30-13:00,14:00-19:30',0:'10:30-13:00,14:00-19:30'},ap:1,d:'Rome’s only Gothic church, with a starry blue ceiling. Outside, Bernini’s little marble elephant carries an Egyptian obelisk. Right behind the Pantheon.'},
+ignazio:{n:'Sant’Ignazio (the fake dome)',cat:'sight',ll:[41.8988,12.47978],p:0,du:20,h:{all:'07:30-19:00',0:'11:30-18:00'},ap:1,d:'The church ran out of money for a dome, so a painter faked one on the flat ceiling. Stand on the marble disc in the floor and it looks real; walk a few steps and it falls apart.',tip:'Free. Look at the main ceiling fresco from the yellow disc too.'},
+luigi:{n:'San Luigi dei Francesi (Caravaggio)',cat:'sight',ll:[41.89957,12.47455],p:0,du:20,h:{all:'09:30-12:45,14:30-18:30',6:'09:30-12:15,14:30-18:30'},ap:1,d:'Three Caravaggio paintings of St Matthew in the last chapel on the left, free to see. Two minutes from Piazza Navona.',tip:'Drop a coin in the box to light the paintings up.'},
+smpopolo:{n:'Santa Maria del Popolo',cat:'sight',ll:[41.91146,12.47655],p:0,du:20,h:{all:'07:30-12:30,16:00-19:00',6:'07:30-19:00'},ap:1,d:'Church on Piazza del Popolo with two Caravaggios in the chapel left of the altar and Raphael’s Chigi Chapel.'},
+smvittoria:{n:'Santa Maria della Vittoria (Bernini)',cat:'sight',ll:[41.90472,12.49418],p:0,du:15,h:{all:'08:00-12:00,16:00-18:00',0:'09:00-12:00,16:00-18:00'},ap:1,d:'Small baroque church holding Bernini’s Ecstasy of St Teresa, lit from a hidden window. Ten minutes’ walk from Termini.'},
+smmaggiore:{n:'Santa Maria Maggiore',cat:'sight',ll:[41.89761,12.49846],ext:1,p:0,du:30,h:{all:'07:00-19:00'},ap:1,d:'One of Rome’s four great basilicas, with 5th-century mosaics and a coffered ceiling said to be gilded with the first gold brought from the Americas. Pope Francis is buried here. Near Termini.'},
+vincoli:{n:'San Pietro in Vincoli (Moses)',cat:'sight',ll:[41.89386,12.49316],p:0,du:20,h:{all:'08:00-12:30,15:00-18:00'},ap:1,d:'Michelangelo’s Moses, horns and all, plus the chains said to have held St Peter. A short walk up the steps from the Colosseum.'},
+laterano:{n:'San Giovanni in Laterano',cat:'sight',ll:[41.88576,12.50559],ext:1,p:0,du:40,h:{all:'07:00-18:30'},ap:1,d:'The Pope’s own cathedral, older than St Peter’s, with giant marble apostles lining the nave. The Holy Stairs are across the road.'},
+clemente:{n:'San Clemente (church under a church)',cat:'sight',ll:[41.88932,12.49762],p:10,du:50,h:{all:'09:00-12:00,14:00-17:30',0:'12:00-17:30'},ap:1,src:'Estimate: about €10 for the lower levels',d:'A 12th-century church built on a 4th-century church, built on a Roman house and a temple of Mithras. You go down level by level, and at the bottom you can hear an underground stream.'},
+caracalla:{n:'Baths of Caracalla',cat:'sight',ll:[41.87891,12.49239],p:8,du:75,wk:1.5,h:{all:'09:00-16:30',1:'closed'},ap:1,src:'Estimate; check the official site',d:'Huge brick ruins of the Roman public baths, with walls 30 m high and mosaic floors. Much quieter than the Forum.'},
+piramide:{n:'Pyramid of Cestius',cat:'photo',ll:[41.87645,12.48085],p:0,du:10,d:'A real pyramid, built as a Roman’s tomb around 12 BC and later absorbed into the city walls. Next to Piramide metro.'},
+coppede:{n:'Quartiere Coppedè',cat:'photo',ll:[41.91871,12.50238],p:0,du:30,wk:1,d:'A few streets of fairy-tale buildings from the 1910s and 1920s around the Fountain of the Frogs in Piazza Mincio. Few tourists, and great for photos.'},
+pietra:{n:'Piazza di Pietra (Temple of Hadrian)',cat:'photo',ll:[41.9,12.47939],p:0,du:10,d:'Eleven giant Roman columns of the Temple of Hadrian, built into the front of a later palace, in a quiet square between the Pantheon and Via del Corso.'},
+quirinale:{n:'Piazza del Quirinale',cat:'view',ll:[41.89938,12.48627],p:0,du:15,d:'The President’s palace square on the highest of Rome’s seven hills. The balustrade looks across the rooftops to St Peter’s dome.'},
+giulia:{n:'Via Giulia',cat:'photo',ll:[41.89945,12.4652],p:0,du:20,wk:1,d:'Long, straight Renaissance street running beside the river. The ivy-covered arch near Palazzo Farnese, towards the south end, is the photo.'},
+campo:{n:'Campo de’ Fiori',cat:'sight',ll:[41.89557,12.47212],p:0,du:20,d:'Square with a morning market from Monday to Saturday and the hooded statue of Giordano Bruno, burned here in 1600. Lively at night.'},
+fontanone:{n:'Fontana dell’Acqua Paola',cat:'view',ll:[41.88882,12.46424],p:0,du:15,d:'The big white fountain on the Gianicolo, with a wide view over the city from the road in front. On the way up from Trastevere to the hilltop terrace.'},
+milvio:{n:'Ponte Milvio',cat:'photo',ll:[41.9355,12.46699],p:0,du:20,d:'Roman bridge in the north of the city, where Constantine won his battle in AD 312. Now a lively area of cafés, about half an hour on foot from the Airbnb.'},
+smtrastevere:{n:'Santa Maria in Trastevere',cat:'sight',ll:[41.88943,12.46949],ext:1,p:0,du:20,h:{all:'07:30-20:30'},ap:1,d:'One of the oldest churches in Rome, with gold mosaics across the front and the apse. The fountain square outside is where Trastevere hangs out.'},
+supplizio:{n:'Supplizio',cat:'food',ll:[41.89747,12.4679],p:6,du:20,ap:1,src:'Estimate: about €2 to €4 a piece',tags:['Veg','Cheap'],d:'Supplì, Rome’s fried rice balls with a string of melted mozzarella inside, and other fried snacks. Near Campo de’ Fiori.',tip:'The classic supplì has meat sauce; the cacio e pepe one is vegetarian.'},
+roscioli:{n:'Antico Forno Roscioli',cat:'food',ll:[41.89466,12.47459],p:5,du:15,ap:1,src:'Estimate',tags:['Veg'],d:'Bakery near Campo de’ Fiori selling pizza bianca and pizza rossa by weight, cut to the size you ask for.'},
+remo:{n:'Pizzeria da Remo, Testaccio',cat:'food',ll:[41.88093,12.47533],p:12,du:60,h:{all:'19:00-01:00',0:'closed'},ap:1,src:'Estimate: pizzas about €7 to €10',tags:['Veg','Cheap','Loud'],d:'Testaccio pizzeria serving thin, crisp Roman pizza from a wood oven. Busy, noisy and cheap; get there early or queue.'},
+darpoeta:{n:'Dar Poeta',cat:'food',ll:[41.89142,12.46856],p:12,du:60,h:{all:'12:00-00:00'},ap:1,src:'Estimate',tags:['Veg'],d:'Trastevere pizzeria with a softer, thicker base than the Roman norm. Known for its ricotta and Nutella calzone for afters.'},
+enzo:{n:'Da Enzo al 29',cat:'food',ll:[41.88809,12.47781],p:28,du:75,h:{all:'12:30-15:00,19:30-23:00',0:'closed'},ap:1,src:'Estimate',tags:['Veg','Queue'],d:'Tiny Trastevere trattoria with a queue every night. Go for the fried artichokes and the cacio e pepe.',tip:'The carbonara and amatriciana are made with pork cheek.'},
+fishmarket:{n:'Fish Market, Trastevere',cat:'food',ll:[41.88966,12.4757],p:25,du:75,h:{all:'19:00-00:30',6:'12:30-15:30,19:00-00:30',0:'12:30-15:30,19:00-00:30'},ap:1,src:'Estimate',tags:['Fish'],d:'Casual seafood place where you pick from the counter: fried calamari and prawns, raw fish, pasta with clams.'},
+gensola:{n:'Osteria La Gensola',cat:'food',ll:[41.88939,12.47638],p:45,du:90,ap:1,src:'Estimate: around €45',tags:['Fish'],d:'Long-running seafood trattoria in Trastevere with a Sicilian slant. One of the better fish dinners in Rome, and priced like it.'},
+emma:{n:'Emma',cat:'food',ll:[41.89476,12.47521],p:22,du:75,h:{all:'12:30-15:00,19:00-23:30'},ap:1,src:'Estimate',tags:['Veg'],d:'Big, bright pizzeria near Campo de’ Fiori with thin Roman pizzas and fried starters.'},
+pastasciutta:{n:'Pastasciutta',cat:'food',ll:[41.90466,12.45808],p:9,du:25,h:{all:'10:00-18:30'},ap:1,src:'Estimate',tags:['Veg','Cheap'],d:'Fresh pasta made in the window and served in takeaway boxes, two minutes from the Vatican Museums. Cacio e pepe or tomato and basil for a few euros.'},
+cacioepepe:{n:'Cacio e Pepe, Prati',cat:'food',ll:[41.91529,12.46671],p:15,du:60,h:{all:'12:30-15:00,19:30-23:00',0:'closed'},ap:1,src:'Estimate',tags:['Veg','Cheap'],d:'No-frills trattoria about ten minutes’ walk from the Airbnb, named after its best dish: pasta with pecorino and black pepper.'},
+gracchi:{n:'Gelateria dei Gracchi',cat:'dessert',ll:[41.90919,12.46687],p:4,du:15,h:{all:'12:00-00:00'},ap:1,d:'Gelato made with seasonal fruit and nuts, in Prati not far from the Airbnb.'},
+oldbridge:{n:'Old Bridge gelato',cat:'dessert',ll:[41.90639,12.45644],p:3.5,du:10,ap:1,d:'Tiny gelato shop against the Vatican walls, known for big, cheap cones.'},
+teatro:{n:'Gelateria del Teatro',cat:'dessert',ll:[41.90047,12.46957],p:4,du:15,h:{all:'11:00-22:30'},ap:1,d:'Gelato made where you can watch, on Via dei Coronari, with unusual herb and fruit flavours alongside the classics.'},
+eustachio:{n:'Sant’Eustachio Il Caffè',cat:'dessert',ll:[41.89825,12.47543],p:3,du:10,h:{all:'07:30-01:00'},ap:1,d:'Coffee bar by the Pantheon that has roasted its own beans since 1938. The gran caffè comes sweet and foamy.',tip:'Ask for it amaro if you don’t want sugar.'},
+tazzadoro:{n:'Tazza d’Oro',cat:'dessert',ll:[41.89959,12.47749],p:3.5,du:10,h:{all:'07:00-20:00',0:'10:30-19:15'},ap:1,d:'Coffee shop off the Pantheon square known for granita di caffè: crushed frozen coffee layered with whipped cream.'},
+pinsere:{n:'Pinsere',cat:'food',ll:[41.90763,12.49777],p:6,du:15,h:{all:'09:00-21:00',6:'closed',0:'closed'},ap:1,src:'Estimate',tags:['Veg','Cheap'],d:'Small takeaway near Termini selling pinsa, a light oval Roman flatbread, with toppings. Good for a quick lunch on a weekday.'},
+mann:{n:'National Archaeological Museum',city:'nap',cat:'sight',ll:[40.85361,14.25046],p:20,du:120,h:{all:'09:00-19:30',2:'closed'},ap:1,src:'Estimate; check the official site',d:'One of the world’s great collections of Roman art, much of it from Pompeii and Herculaneum: floor mosaics, wall paintings and the huge Farnese marbles.'},
+sancarlo:{n:'Teatro di San Carlo',city:'nap',cat:'sight',ll:[40.83735,14.2498],p:9,du:45,ap:1,src:'Estimate: guided tours about €9',d:'Opened in 1737, the oldest working opera house in Europe. Short guided tours of the red and gold hall run most days.'},
+palazzoreale:{n:'Royal Palace of Naples',city:'nap',cat:'sight',ll:[40.83646,14.25057],p:10,du:60,h:{all:'09:00-20:00',3:'closed'},ap:1,src:'Estimate; check the official site',d:'The Bourbon kings’ palace on Piazza del Plebiscito: a grand staircase, royal apartments and a roof garden looking over the port.'},
+borbonica:{n:'Galleria Borbonica',city:'nap',cat:'fun',ll:[40.83548,14.24628],p:15,du:75,ap:1,src:'Estimate: tours about €15',d:'Guided tour of a tunnel dug for a Bourbon king, later a wartime shelter and a car pound. Old cars and motorbikes are still down there in the rubble.'},
+certosa:{n:'Certosa di San Martino',city:'nap',cat:'view',ll:[40.84314,14.24124],p:6,du:75,ap:1,src:'Estimate; check the official site',d:'Former monastery next to Castel Sant’Elmo with a museum, a huge nativity scene collection and terraced gardens over the whole bay.'},
+domenico:{n:'Piazza San Domenico Maggiore',city:'nap',cat:'photo',ll:[40.84851,14.25491],p:0,du:15,d:'Square on Spaccanapoli with a tall baroque spire and the back of the San Domenico church. Scaturchio, an old pastry shop, is on the corner.'},
+sanlorenzo:{n:'San Lorenzo Maggiore (city underneath)',city:'nap',cat:'sight',ll:[40.85092,14.25804],p:10,du:50,ap:1,src:'Estimate',d:'Gothic church on Via dei Tribunali with a Greek and Roman market street excavated underneath it, which you can walk through.'},
+piomonte:{n:'Pio Monte della Misericordia (Caravaggio)',city:'nap',cat:'sight',ll:[40.85181,14.26035],p:10,du:30,ap:1,src:'Estimate',d:'Small chapel with Caravaggio’s Seven Works of Mercy above the altar, painted for this charity in 1607.'},
+toledo:{n:'Via Toledo',city:'nap',cat:'walk',ll:[40.83967,14.24846],p:0,du:30,wk:1.2,d:'The main shopping street, running about a kilometre from Piazza Dante down to Plebiscito, with the alleys of the Spanish Quarter climbing off to one side.'},
+quartieri:{n:'Spanish Quarter',city:'nap',cat:'walk',ll:[40.84148,14.24642],p:0,du:40,wk:1,d:'Steep, narrow grid of alleys above Via Toledo: washing lines, street shrines, scooters and murals. Busy and lived-in.',tip:'Keep phones and wallets in front pockets, as in any crowded part of Naples.'},
+villacomunale:{n:'Villa Comunale',city:'nap',cat:'walk',ll:[40.8327,14.23368],p:0,du:30,wk:1.5,d:'Long seafront park on the Riviera di Chiaia, near Pignatelli, with the old aquarium building in the middle.'},
+dante:{n:'Piazza Dante',city:'nap',cat:'photo',ll:[40.84915,14.25022],p:0,du:10,d:'Big half-moon square with a statue of Dante, at the top of Via Toledo. The Port’Alba arch and its bookstalls lead off one corner.'},
+brandi:{n:'Pizzeria Brandi',city:'nap',cat:'food',ll:[40.83675,14.2469],p:12,du:60,ap:1,src:'Estimate',tags:['Veg'],d:'Old pizzeria near Piazza del Plebiscito that says the margherita was first made here in 1889, for Queen Margherita.'},
+masardona:{n:'Antica Friggitoria Masardona',city:'nap',cat:'food',ll:[40.84851,14.27348],p:5,du:20,ap:1,src:'Estimate',tags:['Veg','Cheap'],d:'Famous for pizza fritta: a whole pizza folded over and deep-fried, filled with ricotta and other things. Near the station and the Porta Nolana market.',tip:'Ask for one without cicoli (pork crackling).'},
+attilio:{n:'Pizzeria Da Attilio',city:'nap',cat:'food',ll:[40.84524,14.24829],p:10,du:60,h:{all:'12:00-16:00,19:00-23:30',0:'closed'},ap:1,src:'Estimate',tags:['Veg'],d:'Family pizzeria in the Pignasecca market since 1938, known for a star-shaped pizza with ricotta-filled points.'},
+pintauro:{n:'Pintauro',city:'nap',cat:'dessert',ll:[40.83932,14.24827],p:2.5,du:10,ap:1,d:'Bakery on Via Toledo credited with making the sfogliatella famous in the early 1800s.'},
+infante:{n:'Casa Infante',city:'nap',cat:'dessert',ll:[40.83869,14.24826],p:4,du:10,h:{all:'10:00-22:00'},ap:1,d:'Neapolitan gelato shop on Via Toledo. The pistachio is the one to get.'},
+gayodin:{n:'Gay-Odin chocolate',city:'nap',cat:'dessert',ll:[40.8368,14.24745],p:5,du:10,ap:1,d:'Naples chocolate maker since 1894, known for its "foresta" chocolate logs and chocolate gelato.'},
+termini:{n:'Roma Termini left luggage',cat:'bag',ll:[41.901,12.5016],p:8,du:20,ap:1,src:'Estimate: about €6 a bag for the first four hours, then about €1 an hour',d:'The left-luggage office inside Termini station; follow the "Deposito bagagli" signs. The Airbnb only opens at 15:00, so the bags wait here while you do the Colosseum.',tip:'Apps like Bounce or Radical Storage have shops round Termini that take bags for about €5 to €7 each for the day, booked ahead.'},
+domus:{n:'Domus Romane, Palazzo Valentini',cat:'fun',ll:[41.8961,12.4841],p:14,du:75,h:{all:'09:30-18:30',2:'closed'},ap:1,src:'Estimate; book a timed slot on the official site',d:'You walk on glass floors over the remains of Roman houses under a palace by Trajan’s Column, while projections rebuild the rooms around you. One of the best things to do in Rome on a wet day.',url:'https://www.palazzovalentini.it/'},
+leonardo:{n:'Leonardo da Vinci machines exhibition',cat:'fun',ll:[41.89655,12.47133],p:12,du:60,h:{all:'09:30-19:00',6:'09:30-19:30',0:'09:30-19:30'},ap:1,src:'Estimate',d:'Working models of Leonardo’s machines built from his notebooks, many of which you can turn and try. In Palazzo della Cancelleria, by Campo de’ Fiori.'},
+gladmuseum:{n:'Gladiator Museum',cat:'fun',ll:[41.89893,12.4735],p:14,du:45,h:{all:'10:00-19:30'},ap:1,src:'Estimate',d:'Small museum about gladiators on Piazza Navona: armour, helmets, weapons and how the games actually worked.'},
+bowling:{n:'Bowling Roma',cat:'fun',ll:[41.91435,12.50517],p:9,du:90,h:{all:'09:00-01:00',4:'09:00-02:00',5:'09:00-02:00'},ap:1,src:'Estimate: about €7 to €10 a game with shoes',d:'Big bowling alley on Viale Regina Margherita with a bar and games, open late every night. Good for a rainy evening.'},
+escapecampo:{n:'Escape Room Campo de’ Fiori',cat:'fun',ll:[41.89495,12.47263],p:25,du:75,h:{all:'16:30-01:00',6:'15:00-03:00'},ap:1,src:'Estimate: about €20 to €30 each',d:'Escape rooms in a lane off Campo de’ Fiori, open in the evenings. Most rooms take up to six or so, so seven of you might split into two teams and race.',tip:'Book online beforehand and ask for English.'},
+escaperesolute:{n:'Escape Room Resolute, San Lorenzo',cat:'fun',ll:[41.8952,12.51755],p:25,du:75,h:{all:'16:30-00:30',5:'16:30-01:30',6:'16:30-01:30'},ap:1,src:'Estimate: about €20 to €30 each',d:'Escape rooms in the student district of San Lorenzo, ten minutes from Termini. Open late.',tip:'Book online beforehand.'},
+bioparco:{n:'Bioparco (Rome zoo)',cat:'fun',ll:[41.91763,12.4873],p:18,du:120,h:{all:'09:30-17:00'},ap:1,src:'Estimate; check the official site',d:'Rome’s zoo on the edge of the Villa Borghese gardens: big cats, bears, giraffes and a reptile house.',url:'https://www.bioparco.it/'},
+portaportese:{n:'Porta Portese Sunday market',cat:'fun',ll:[41.87899,12.47014],p:0,du:60,h:{all:'closed',0:'06:30-14:00'},d:'Rome’s huge Sunday flea market on the edge of Trastevere: stalls of clothes, trainers, old cameras, records and junk. Haggle.',tip:'Sunday mornings only. Keep phones and wallets in front pockets.'},
+appiabike:{n:'Bike hire on the Appian Way',cat:'fun',ll:[41.84995,12.52328],p:12,du:120,wk:0,h:{all:'08:00-20:00',1:'closed'},ap:1,src:'Estimate: a few euros an hour, more for e-bikes',d:'Hire bikes or e-bikes at the Appia Antica Caffè and ride the old Roman road past tombs, pines and aqueducts. Much of it is closed to cars on Sundays.',url:'https://www.appiaanticacaffe.it'},
+funicular:{n:'Funicular up to Vomero',city:'nap',cat:'fun',ll:[40.83894,14.24774],p:1.5,du:20,ap:1,src:'One metro ticket',d:'The Funicolare Centrale climbs from Augusteo, just off Via Toledo, up to Vomero in a few minutes. From the top it’s a short walk to Castel Sant’Elmo and the view over the bay.'},
+escapenapoli:{n:'Escape Napoli',city:'nap',cat:'fun',ll:[40.83938,14.25158],p:25,du:75,ap:1,src:'Estimate: about €20 to €30 each',d:'Escape rooms near Piazza Municipio and the port. Seven of you could split into two teams.',tip:'Book online beforehand and check the times.'},
+pignasecca:{n:'Pignasecca street market',city:'nap',cat:'sight',ll:[40.84638,14.2476],p:0,du:30,tags:['Market'],d:'Noisy market street climbing up from Via Toledo: fish counters, fruit stalls, fried snacks and cheap clothes. Pescheria Azzurra and Da Attilio are on it.'}};
+const HAL={cert:['Halal certified (Zabihah)','cert'],claimed:['Halal (claimed, check)','claimed'],unv:['Halal (one source, check)','unv']};
+/* default days. at = be there at; by = finished by; m = how you get to this stop (walk, pt, taxi, car); fx = fixed */
+const DEF={
+thu:[{id:'cia',fx:1,at:'09:45',du:45,lab:'Land, passport check'},{id:'termini',m:'pt',du:20,fx:1,lab:'Leave the bags at Termini'},{id:'termhalal'},{id:'smmaggiore'},{id:'oppio'},{id:'colosseum',at:'14:15'},{id:'termini',m:'pt',du:15,fx:1,np:1,lab:'Collect the bags'},{id:'home',m:'pt',af:'15:00',du:45,fx:1,lab:'Check in at the Airbnb'},{id:'campidoglio'},{id:'turtle'},{id:'nonnabetta',at:'19:30'},{id:'argentina'},{id:'pantheon'},{id:'navona'},{id:'trevi'},{id:'home',m:'pt',du:0,fx:1,lab:'Back to the Airbnb'}],
+fri:[{id:'home',at:'07:30',du:0,fx:1,lab:'Leave the Airbnb'},{id:'sixt',m:'pt',at:'08:00',du:30,fx:1,lab:'Pick up the Sixt car'},{id:'brin',m:'car',du:10,fx:1,lab:'Park at Parcheggio Brin'},{id:'portanolana'},{id:'napmosque',at:'12:15'},{id:'michele'},{id:'jorit'},{id:'sansevero',at:'15:00'},{id:'spacca'},{id:'lungomare',du:40},{id:'plebiscito'},{id:'mary'},{id:'maradona'},{id:'pignatelli',at:'19:30'},{id:'brin',m:'taxi',du:10,fx:1,lab:'Back to the car'},{id:'home',m:'car',du:0,fx:1,lab:'Park near the Airbnb'}],
+sat:[{id:'home',at:'07:40',du:0,fx:1,lab:'Leave with the car'},{id:'sixt',m:'car',at:'08:00',du:15,fx:1,lab:'Hand the car back to Sixt'},{id:'vatmus',m:'pt',at:'09:00'},{id:'pizzarium'},{id:'stpeters'},{id:'dome'},{id:'conciliazione'},{id:'bridge'},{id:'sisto'},{id:'gianicolo',du:55},{id:'trastevere'},{id:'fatamorgana'},{id:'seu',at:'19:30'},{id:'home',m:'taxi',du:0,fx:1,lab:'Back to the Airbnb'}],
+sun:[{id:'home',at:'07:15',du:0,fx:1,lab:'Head out for sunrise'},{id:'montemario',m:'walk'},{id:'home',du:45,by:'10:00',fx:1,lab:'Shower, pack, check out'},{id:'popolo'},{id:'pincio'},{id:'spanish'},{id:'angelus',at:'12:00'},{id:'halvat'},{id:'keyhole'},{id:'circus'},{id:'appia'},{id:'cia',m:'pt',du:0,by:'18:00',fx:1,lab:'Ciampino, flight at 20:05'}]};
+const FIXC={fri:[['Breakfast at a bar',4,'food']],sat:[['Breakfast at a bar',4,'food']],sun:[['Breakfast in the flat',4,'food'],['Food at the airport',10,'food']]};
+const UK={uber2:['Two UberX cars',120,'About £60 a car each way. Uber’s own average London to Stansted fares run from £48 to £73, so check the app.'],mini8:['One 8-seater minicab',120,'UberXL only takes six riders in London, so to keep all seven together book a local minicab firm’s 8-seater ahead. Roughly £120 each way; get a couple of quotes.'],uberxl:['UberXL plus an UberX',171,'UberXL takes up to six riders (Uber’s own average is about £111), and the seventh goes in an UberX.'],drive:['Drive and park at Stansted',210,'Two cars in the mid-stay car park for four days plus fuel, roughly £210 in all. Book parking ahead.',1],lift:['Someone drops you off',0,'Free, if someone is up at 3am.']};
+const CHECK=[
+['Book now',[
+['bk1','Colosseum tickets for seven','Thursday 21 Jan, 14:15 slot. Official site only.','https://ticketing.colosseo.it/en/'],
+['bk2','Vatican Museums for seven','Saturday 23 Jan, 09:00. €25 each online.','https://tickets.museivaticani.va/'],
+['bk6','Cappella Sansevero for seven','Friday 22 Jan, 15:00. Booking is compulsory and opens 60 days ahead.','https://ticket.museosansevero.it/en/'],
+['bk3','Table at Nonna Betta','Thursday 19:30, seven people.','https://www.turismoroma.it/en/hospitality/nonna-betta'],
+['bk7','Table at Ostaria Pignatelli, Naples','Friday 19:30, seven people.','https://guide.michelin.com/no/en/campania/napoli/restaurant/ostaria-pignatelli'],
+['bk8','Table at Seu Pizza Illuminati','Saturday 19:30, seven people. It gets busy, so book early.',''],
+['bk11','Left luggage on Thursday','The office inside Termini needs no booking. If you’d rather use a luggage app shop near the station, book it ahead.',''],
+['bk10','Tell the host when you’ll arrive','Check-in opens at 15:00 on Thursday. The plan has you there around 17:30, after collecting the bags from Termini.',''],
+['bk9','Confirm Friday prayer in Naples','Which mosque near Piazza Mercato, and what time Jumu’ah starts in January.',''],
+['bk5','If you add a catacomb on Sunday','San Sebastiano opens on Sundays. San Callisto usually closes from late January for maintenance.','https://catacombe.org/en/catacombe-roma'],
+['bk4','Check football fixtures','Matchday 21 of Serie A: is Roma or Lazio at home on 23 or 24 Jan?','https://www.legaseriea.it/en']]],
+['Documents',[
+['dc1','Passports','UK passports must be under 10 years old on arrival and valid for 3 months after you leave the EU.','https://www.gov.uk/foreign-travel-advice/italy/entry-requirements'],
+['dc2','EES registration on arrival','First entry under the EU Entry/Exit System: fingerprints and a photo at Ciampino. Nothing to fill in beforehand.','https://travel-europe.europa.eu/ees_en'],
+['dc3','No ETIAS needed yet','ETIAS has no launch date. Ignore sites selling it.','https://travel-europe.europa.eu/etias_en'],
+['dc4','Travel insurance','Plus your GHIC or EHIC card.','']]],
+['Car hire (Friday only)',[
+['cr0','Book a Sixt 7-seater at Roma Termini','Pick up Friday 22 Jan at 08:00 (Via Giovanni Giolitti 34). Back Saturday 23 Jan at 08:00 to the Sixt car park, Via Marsala 53. Returning late usually costs another day.','https://www.sixt.co.uk/car-hire/italy/rome/rome-termini-train-station/'],
+['cr1','Main driver’s photocard licence','Paper licences may need an International Driving Permit.',''],
+['cr2','Credit card in the main driver’s name','For the deposit. Debit cards are often refused.',''],
+['cr4','Tolls on the A1','About €18 each way per car to Naples. Cards work at the booths; stay out of the yellow Telepass-only lanes.',''],
+['cr3','Know the ZTL rule','Never drive into the limited-traffic zones in Rome or Naples. Camera fines arrive weeks later through the hire firm.','']]],
+['Money and phones',[
+['mn1','Card with no foreign fees','Contactless works on the metro gates in Rome and Naples.',''],
+['mn2','Some cash','For coffee bars, the St Peter’s dome, car park barriers and tips.',''],
+['mn3','Roaming or eSIM','Check your plan covers Italy.','']]],
+['Flight',[
+['fl1','Ryanair online check-in','Free check-in opens 24 hours before. Save the boarding passes to your phone.','https://www.ryanair.com'],
+['fl2','Bag size','Free bag 40×30×20 cm under the seat.',''],
+['fl3','Get to Stansted by 04:30','Leave by 03:30: about 45 minutes via the A406 and M11. Book the Ubers or the parking ahead.','']]],
+['Packing',[
+['pk1','Warm layers','January is about 4 to 13°C in Rome, a little milder in Naples, with some rain.',''],
+['pk2','Long trousers, covered shoulders','For the Vatican, St Peter’s and the mosques.',''],
+['pk3','Shoes with grip','Most days are 10 km or more on foot, and the Monte Mario path gets muddy.','']]]];
+const HOMECK=[['rc1','Out of the Airbnb by 10:00','Keys left the way the host asks. Nothing left in the fridge or the bathroom.'],['rc2','Passports and boarding passes','Ryanair boarding passes saved on every phone.'],['rc3','Bags under the seat size','40×30×20 cm, or pay at the gate.'],['rc4','At Ciampino by 18:00','Flight at 20:05; the EES exit check can queue.']];
+const NNB=[['CENTRO STORICO',40.8512,14.2555],['QUARTIERI SPAGNOLI',40.8418,14.2452],['CHIAIA',40.8352,14.2365],['VOMERO',40.8478,14.2292],['PORTO',40.8432,14.2575],['MERCATO',40.8468,14.2712],['SANTA LUCIA',40.8318,14.2508],['POSILLIPO',40.8205,14.2135]];
+const NB=[['PRATI',41.912,12.462],['TRASTEVERE',41.8875,12.467],['MONTI',41.8945,12.494],['CENTRO STORICO',41.8995,12.4765],['ESQUILINO',41.8965,12.507],['AVENTINO',41.8825,12.4815],['TESTACCIO',41.877,12.4755],['VATICAN CITY',41.9035,12.4495],['PARIOLI',41.9255,12.496],['FLAMINIO',41.926,12.4695]];
+
+/* ---------- state ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DAYV=2,FCATS=['food','sight','walk','view','photo','dessert','fun','prayer'];
+let CK=LS.get('rome27-ck',{}),RATE=+LS.get('rome27-rate',1.16)||1.16,SET=Object.assign({cars:1,uk:'uber2',inc:false,pc:false},LS.get('rome27-set',{}));if(!UK[SET.uk])SET.uk='uber2';SET.cars=SET.cars===2?2:1;
+let BASE=(()=>{try{return localStorage.getItem('rome-abnb')||''}catch(e){return ''}})();
+const LDEF=['way','food','sight','view','photo','fun','prayer'];let LAYERS=LS.get('rome27-lay4',LDEF);if(!Array.isArray(LAYERS))LAYERS=LDEF.slice();LAYERS=LAYERS.filter(k=>k==='way'||FCATS.includes(k));
+const cloneDef=st=>DEF[st].map(e=>Object.assign({},e)),fxSig=L=>L.filter(e=>e.fx).map(e=>e.id+'|'+(e.lab||'')).join(',');
+/* a saved day is only used when its fixed anchors (flights, Sixt, checkout) still match the defaults */
+let DAY=(()=>{const sv=LS.get('rome27-day',null),out={};for(const st in DEF){const L=sv&&sv.v===DAYV&&sv.d&&Array.isArray(sv.d[st])?sv.d[st].filter(e=>e&&POIS[e.id]):null;out[st]=L&&L.length&&fxSig(L)===fxSig(DEF[st])?L:cloneDef(st)}return out})();
+let MYDAY=DAY,PM='mine',GP=null,IDEAS={},VOTES={},ME=null,GDB=null,GU=null,GST='off',NAMES={},GIDEA=null,OWNER=false;const RO=()=>PM!=='mine';
+let stage='thu',view='plan',focusId=null,T=null,mode='rome',sheet='mid',leg='drive',INS=null,POPTAB='money',popFocus=null,UNDO=null,ADDF='all';
+const ITOWNS=[['ROME',41.893,12.49,1],['Valmontone',41.776,12.92],['Frosinone',41.64,13.34],['Cassino',41.49,13.83],['Capua',41.106,14.213],['Caserta',41.074,14.333],['NAPLES',40.853,14.268,1]];
+const LTOWNS=[['LONDON',51.507,-0.128,1],['Enfield',51.6523,-0.0807],['Harlow',51.7727,0.1023],['Epping',51.6994,0.111],['Bishop’s Stortford',51.872,0.159],['Waltham Abbey',51.687,-0.004],['Walthamstow',51.584,-0.02],['Barnet',51.6527,-0.2002],['Hertford',51.796,-0.078],['Cheshunt',51.7,-0.03],['Woodford',51.607,0.034]];
+const save=()=>{LS.set('rome27-day',{v:DAYV,d:MYDAY});LS.set('rome27-ck',CK);LS.set('rome27-rate',RATE);LS.set('rome27-set',SET);LS.set('rome27-lay4',LAYERS)};
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let PH={},popMode='cost';const peek=document.createElement('div');peek.className='peek';peek.hidden=true;document.body.append(peek);
+const thumb=id=>PH[id]?`<img class="th" src="${esc(PH[id].t)}" alt="" width="72" height="56" loading="lazy" decoding="async">`:'';
+const credit=f=>`<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.a)}</a> · ${f.lu?`<a href="${esc(f.lu)}" target="_blank" rel="noopener">${esc(f.l)}</a>`:esc(f.l)}`;
+const phFig=id=>{const f=PH[id];return f?`<figure class="phf"><img src="${esc(f.f)}" alt="${esc(f.alt)}" width="${f.w}" height="${f.h}" loading="lazy" decoding="async"><figcaption>Photo: ${credit(f)}, resized</figcaption></figure>`:''};
+const toMin=t=>{const[a,b]=t.split(':');return +a*60+ +b};
+const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const eur=v=>{const r=Math.round(v*100)/100;return '€'+(r%1?r.toFixed(2):r)};
+const gbp=v=>'£'+Math.round(v/RATE);
+const price=(p,min)=>p.pf?p.pf(min):(p.p||0);
+const parseH=s=>s==='closed'?[]:s.split(',').map(r=>{let[o,c]=r.split('-').map(toMin);if(c<=o)c+=1440;return[o,c]});
+const hoursOn=(p,wd)=>{if(!p.h)return null;const v=p.h[wd]!=null?p.h[wd]:p.h.all;return v==null?null:parseH(v)};
+const openAt=(p,wd,min)=>{const r=hoursOn(p,wd);if(r==null)return null;const prev=hoursOn(p,(wd+6)%7)||[];if(prev.some(([o,c])=>c>1440&&min+1440<c))return true;if(!r.length)return false;return r.some(([o,c])=>min>=o&&min<c)};
+const hoursTxt=(p,wd)=>{const r=hoursOn(p,wd);if(r==null)return '';if(!r.length)return 'Closed that day';return r.map(([o,c])=>hm(o)+' to '+hm(c)).join(', ')+(p.ap?' (approx.)':'')};
+const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const origin=()=>BASE||HOMEQ;
+const dirUrl=(ll,md,o)=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(o||origin())+'&destination='+ll.join(',')+'&travelmode='+(md||'transit');
+const placeUrl=p=>'https://www.google.com/maps/search/?api=1&query='+(p.cat==='prayer'?p.ll.join(','):encodeURIComponent(p.n+(p.city==='nap'?', Naples':', Rome')));
+const cityOf=p=>p.city||'rome',stCity=st=>{const S=STAGES.find(s=>s.id===st);return S&&S.city||'rome'},baseOf=c=>c==='nap'?BRIN:HOME;
+const WX={rome:'4 to 13°C',nap:'6 to 14°C'},CNAME={rome:'Rome',nap:'Naples'},CLL={rome:[41.9,12.5],nap:[40.85,14.26]};
+const howTo=d=>d>9?'driving':d<1.6?'walking':'transit',fromLab=p=>cityOf(p)==='nap'?'the car park':'the Airbnb',dirFrom=(p,md)=>dirUrl(p.ll,md,cityOf(p)==='nap'?BRIN.join(','):null);
+const dtxt=m=>{m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'')};
+function romeNow(){const o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>o[x.type]=x.value);return{y:+o.year,m:+o.month,d:+o.day,min:+o.hour*60+ +o.minute,wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday),hm:o.hour+':'+o.minute}}
+/* prayer times: Muslim World League angles, Shafi'i Asr, Rome UTC+1 */
+function prayers(y,m,d,la,ln){const lat=la||41.9,lng=ln||12.5,tz=1,r=Math.PI/180,sin=x=>Math.sin(x*r),cos=x=>Math.cos(x*r),tan=x=>Math.tan(x*r),acos=x=>Math.acos(x)/r,asin=x=>Math.asin(x)/r,atan2=(a,b)=>Math.atan2(a,b)/r,fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
+let Y=y,M=m;if(M<=2){Y--;M+=12}const A=Math.floor(Y/100),B=2-A+Math.floor(A/4),jd=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+d+B-1524.5-lng/(15*24);
+const sun=j=>{const D=j-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),L=fix(q+1.915*sin(g)+.02*sin(2*g),360),e=23.439-.00000036*D,RA=fix(atan2(cos(e)*sin(L),cos(L))/15,24);return{dec:asin(sin(e)*sin(L)),eqt:q/15-RA}};
+const mid=t=>fix(12-sun(jd+t).eqt,24);
+const ang=(a,t,ccw)=>{const dec=sun(jd+t).dec,T2=acos((-sin(a)-sin(dec)*sin(lat))/(cos(dec)*cos(lat)))/15;return mid(t)+(ccw?-T2:T2)};
+const asr=t=>{const dec=sun(jd+t).dec;return ang(-Math.atan(1/(1+tan(Math.abs(lat-dec))))/r,t)};
+const adj=h=>(h+tz-lng/15)*60;
+return{Fajr:adj(ang(18,5/24,1)),Sunrise:adj(ang(.833,6/24,1)),Dhuhr:adj(mid(12/24)),Asr:adj(asr(13/24)),Maghrib:adj(ang(.833,18/24)),Isha:adj(ang(17,18/24))}}
+const qibla=(la,ln)=>{const r=Math.PI/180,a=[la*r,ln*r],b=[21.4225*r,39.8262*r],y=Math.sin(b[1]-a[1])*Math.cos(b[0]),x=Math.cos(a[0])*Math.sin(b[0])-Math.sin(a[0])*Math.cos(b[0])*Math.cos(b[1]-a[1]);return Math.round((Math.atan2(y,x)/r+360)%360)};
+function toast(t,u){const e=$('toast');e.innerHTML=esc(t)+(u&&UNDO?'<button id="undo" type="button">Undo</button>':'');e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,u?6000:2400)}
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- day engine: times, travel and money all come from the list of stops ---------- */
+const MODES={walk:['Walk','i-walk','walking'],pt:['Metro or bus','i-train','transit'],taxi:['Taxi','i-taxi','driving'],car:['Drive','i-car','driving']},MBY={walk:'on foot',pt:'by metro or bus',taxi:'by taxi',car:'by car'};
+const PTCAP={rome:8.5,nap:4.5},BIT=1.5,UBER='https://www.uber.com/global/en/r/airports/stn/';
+const taxiPP=d=>Math.max(9,4+d*1.35*1.5)*2/7,carCost=()=>(SET.inc?221:101)*SET.cars/7;
+const closesAt=(p,wd,min)=>{const r=hoursOn(p,wd);if(!r)return null;const x=r.find(([o,c])=>min>=o&&min<c);return x?x[1]:null};
+/* ways to get from stop A to stop B, with minutes and cost each (taxis are two cars split seven ways) */
+function legOpts(A,B){const a=POIS[A.id],b=POIS[B.id],d=km(a.ll,b.ll),o=[];
+if(cityOf(a)!==cityOf(b))return[{m:'car',min:150,v:0,x:1,note:'About '+Math.round(A1?A1.km:228)+' km on the A1 motorway, with a short stop'}];
+if(B.m==='car')return[{m:'car',min:Math.round(8+d*1.35/25*60),v:0,note:'In the Sixt car'}];
+if(A.id==='cia'&&B.id==='termini')return[{m:'pt',min:45,v:6,note:'Terravision or SIT airport bus to Termini, about €6'},{m:'taxi',min:35,v:80/7,note:'Two taxis at the fixed €40 airport fare to the centre'}];
+if(A.id==='cia')return[{m:'pt',min:80,v:6,bit:1,note:'Airport bus to Termini (about €6), then Metro A'},{m:'taxi',min:45,v:14.5,note:'Two taxis, metered. Prati is outside the fixed-fare zone, so about €50 a car'}];
+if(B.id==='cia')return[{m:'pt',min:60,v:1.5,bit:1,note:'Metro A to Anagnina, then the airport bus'},{m:'taxi',min:Math.round(10+d*1.35/30*60),v:taxiPP(d),note:'Two taxis'}];
+const wm=Math.max(2,Math.round(d*1.3/4.6*60));if(wm<=100)o.push({m:'walk',min:wm,v:0,km:d*1.3});
+if(d>.6)o.push({m:'pt',min:Math.round(Math.max(14,9+d*1.35/17*60)),v:0,bit:1});
+if(d>.5)o.push({m:'taxi',min:Math.round(6+d*1.35/24*60),v:taxiPP(d),note:'Two taxis for seven'});
+if(!o.length)o.push({m:'walk',min:wm,v:0,km:d*1.3});return o}
+/* sights, views, photo spots and quick treats that sit close to a leg: worth a stop on the way */
+function onWay(st,i,m){if(m!=='walk')return[];const L=DAY[st],a=POIS[L[i-1].id],b=POIS[L[i].id],C=cityOf(b);if(cityOf(a)!==C)return[];const ab=km(a.ll,b.ll);if(ab<.25)return[];const inDay=new Set(L.map(e=>e.id));
+return Object.entries(POIS).filter(([id,p])=>!inDay.has(id)&&cityOf(p)===C&&['photo','view','sight','dessert'].includes(p.cat)&&(p.du||30)<=30).map(([id,p])=>({id,p,x:km(a.ll,p.ll)+km(p.ll,b.ll)-ab})).filter(o=>o.x<=Math.min(.4,.2+ab*.12)).sort((m,n)=>m.x-n.x).slice(0,3).map(o=>Object.assign(o,{min:Math.max(1,Math.round(o.x*1.3/4.6*60))}))}
+const pickMode=(o,m)=>o.find(x=>x.m===m)||o.find(x=>x.m==='walk'&&x.min<=25)||o.find(x=>x.m==='pt')||o.find(x=>x.m==='taxi')||o[0];
+function dayPlan(st){const L=DAY[st],S=STAGES.find(s=>s.id===st),wd=S.wd,rows=[],items=[],warn=[],bit={};
+let t=toMin(L[0].at||'08:00'),walkKm=0,walkMin=0,rides=0,taxiN=0,drive=0,free=0;const start=t;
+(FIXC[st]||[]).forEach(([n,v,cat])=>items.push({n,v,cat}));
+if(L.some((e,i)=>i>0&&cityOf(POIS[e.id])!==cityOf(POIS[L[i-1].id]))){if(SET.inc)items.push({n:'Sixt hire, one day'+(SET.cars>1?' (two cars)':''),v:120*SET.cars/7,cat:'car',src:'Estimate, not a quote: about €120 a day for a 7-seater, split seven ways'});items.push({n:'Fuel, A1 tolls, Naples parking',v:101*SET.cars/7,cat:'car',src:'About €55 fuel, €36 tolls and €10 parking per car, split seven ways'})}
+for(let i=0;i<L.length;i++){const e=L[i],p=POIS[e.id],w=[];
+if(i>0){const A=L[i-1],opts=legOpts(A,e),o=pickMode(opts,e.m),C=cityOf(POIS[A.id]);let c=o.v||0;
+if(o.bit){rides++;const was=bit[C]||0,now=Math.min(PTCAP[C],was+BIT);c+=now-was;bit[C]=now}
+if(o.m==='pt'&&o.v)items.push({n:'Airport bus',v:o.v,cat:'move'});
+if(o.m==='walk'){walkKm+=o.km||0;walkMin+=o.min}
+if(o.m==='taxi'){taxiN++;items.push({n:'Taxis to '+(e.id==='home'?'the Airbnb':p.n),v:o.v,cat:'move'})}
+if(o.m==='car')drive+=o.x?(A1?A1.km:228):km(POIS[A.id].ll,p.ll)*1.35;
+rows.push({type:'leg',i,opts,o,t0:t,t1:t+o.min,c});t+=o.min}
+if(e.at&&i>0){let a=toMin(e.at);while(a+720<t)a+=1440;if(t<a){rows.push({type:'wait',i,t0:t,t1:a,min:a-t});free+=a-t;t=a}else if(t>a+10)w.push(`you get there at ${hm(t)}, ${dtxt(t-a)} after ${e.at}`)}
+if(e.af&&i>0){const a=toMin(e.af);if(t<a){rows.push({type:'wait',i,t0:t,t1:a,min:a-t});free+=a-t;t=a}}
+const t0=t,op=openAt(p,wd,t0),out=op===false&&!!p.ext;let du=e.du!=null?e.du:(p.du||30);if(out&&e.du==null)du=Math.min(du,15);const v=out||e.np?0:price(p,t0);t+=du;
+if(v)items.push({n:p.n,v,cat:p.cat,src:p.src,id:e.id});
+if(p.wk&&!out)walkKm+=p.wk;
+if(op===false&&!out){const r=hoursOn(p,wd);w.push(r&&r.length?`closed at ${hm(t0)} (open ${hoursTxt(p,wd)})`:`closed on ${S.lab}s`)}
+else if(op===true){const c=closesAt(p,wd,t0);if(c!=null&&t>c+5)w.push(`closes at ${hm(c)}, before you finish`)}
+if(e.by){const b=toMin(e.by);if(t>b)w.push(`${dtxt(t-b)} past the ${e.by} cut-off`)}
+w.forEach(x=>warn.push({i,txt:(e.lab||p.n)+': '+x}));
+rows.push({type:'stop',i,e,p,t0,t1:t,du,v,w,out})}
+for(const C in bit)if(bit[C])items.push({n:'Metro and bus fares in '+CNAME[C],v:bit[C],cat:'move',src:'€1.50 a ride, capped at '+eur(PTCAP[C])+' a day'});
+return{rows,items,start,end:t,walkKm,walkMin,rides,taxiN,drive,free,warn,cost:items.reduce((a,x)=>a+x.v,0)}}
+const ukPP=k=>{const x=UK[k||SET.uk];return x[3]?x[1]/7:x[1]*2/7};
+const bucket=c=>c==='move'?'move':(c==='car'||c==='park')?'car':(c==='food'||c==='dessert')?'food':c==='fun'?'fun':'sight';
+function totals(){const by={},days={};let t=0;for(const st in DEF){const P=dayPlan(st);days[st]=P.cost;t+=P.cost;P.items.forEach(x=>{const c=bucket(x.cat);by[c]=(by[c]||0)+x.v})}const u=SET.inc?ukPP()*RATE:0;if(u){by.uk=u;t+=u}return{t,by,days}}
+const CC={food:['Food','#1d7a45'],sight:['Sights & walks','#c8372d'],fun:['Fun extras','#6a4fc0'],move:['Metro, buses, taxis','#3b6fd8'],car:['Friday car','#8a7d6e'],uk:['Stansted and back','#5a6b7d']};
+function renderCost(){const{t}=totals(),g=t/RATE,pct=Math.min(100,g/CAP*100);{const to=Math.round(g),from=CPV;CPV=to;cancelAnimationFrame(CPR);if(from==null||from===to||RM())$('cpp').textContent='£'+to;else{const t0=performance.now(),st=()=>{const q=Math.min(1,(performance.now()-t0)/500),e=1-(1-q)**3;const v='£'+Math.round(from+(to-from)*e),el=$('cpp');if(el.textContent!==v)el.textContent=v;if(q<1)CPR=requestAnimationFrame(st)};CPR=requestAnimationFrame(st);setTimeout(()=>{if(CPV===to)$('cpp').textContent='£'+to},650)}}$('cof').textContent='of £'+CAP+' each';$('cbar').style.setProperty('--p',pct+'%');$('cost').classList.toggle('over',g>CAP);$('cost').setAttribute('aria-label','Spending: £'+Math.round(g)+' of £'+CAP+' each. Open the tracker');if(!$('pop').hidden&&popMode==='cost')renderPop()}
+function renderPop(){const{t,by}=totals(),g=Math.round(t/RATE),mx=Math.max(1,...Object.values(by)),P={},SL=st=>STAGES.find(s=>s.id===st);for(const st in DEF)P[st]=dayPlan(st);
+let h=`<div class="ptabs" role="tablist" aria-label="Tracker">${[['money','Money'],['time','Time'],['travel','Travel']].map(([k,l])=>`<button role="tab" data-ptab="${k}" aria-selected="${POPTAB===k}">${l}</button>`).join('')}</div>`;
+if(POPTAB==='money'){
+h+=`<h2>£${g} each <span class="note" style="font-size:15px;font-weight:500">${eur(t)}</span></h2><div class="prog"><i style="width:${Math.min(100,g/CAP*100)}%;background:var(${g>CAP?'--bad':'--ok'})"></i></div><p class="note">${g<=CAP?`£${CAP-g} left of your £${CAP}.`:`£${g-CAP} over your £${CAP}. Swap a paid stop for a free one, or take the metro instead of taxis.`} ${SET.inc?'Counts food, tickets, getting around, the Friday car hire and getting to Stansted.':'Counts food, tickets, getting around and the Friday fuel, tolls and parking. The Sixt hire and the Stansted trip are left out.'} Flights and the Airbnb aren’t in it.</p><label class="ck" style="border:0"><input type="checkbox" id="inc"${SET.inc?' checked':''}><span><b>Count the Sixt hire and the Stansted trip</b><small>Untick if you’re paying for those separately, like the flights.</small></span></label>`;
+h+=Object.keys(CC).filter(k=>by[k]).map(k=>`<div class="cb"><span>${CC[k][0]}</span><div class="tr"><i style="width:${by[k]/mx*100}%;background:${CC[k][1]}"></i></div><b>${eur(by[k])}</b></div>`).join('');
+if(g>CAP){const big=Object.keys(DEF).flatMap(st=>P[st].items.filter(x=>x.id).map(x=>Object.assign({st},x))).sort((a,b)=>b.v-a.v).slice(0,5);h+=`<h2 class="g">Biggest single costs</h2>`+big.map(x=>`<div class="dl"><span><button class="lk" data-go="${x.st}">${SL(x.st).lab}</button> ${esc(x.n)}</span><b>${eur(x.v)}</b></div>`).join('')+`<p class="note">Cheaper swaps are in Add places: pizza by the slice, Trattoria Nennella in Naples (about €18), and plenty of free views and photo spots.</p>`}
+h+=`<h2 class="g">By day (tap one for the list)</h2>`+Object.keys(DEF).map(st=>`<details class="dd"><summary><span>${SL(st).lab}</span><b>${eur(P[st].cost)} · ${gbp(P[st].cost)}</b></summary>${P[st].items.map(x=>`<div class="it"><span>${esc(x.n)}${x.src?`<small>${esc(x.src)}</small>`:''}</span><b>${eur(x.v)}</b></div>`).join('')}</details>`).join('')+`<div class="dl"><span>Stansted and back: ${UK[SET.uk][0]}${SET.inc?'':' (not counted)'}</span><b>£${Math.round(ukPP())}</b></div>`;
+h+=`<h2 class="g">Getting to Stansted, both ways</h2><div class="row"><select id="ukopt" aria-label="Getting to Stansted">${Object.entries(UK).map(([k,v])=>`<option value="${k}"${k===SET.uk?' selected':''}>${v[0]}: £${Math.round(ukPP(k))} each</option>`).join('')}</select></div><p class="note">${UK[SET.uk][2]} <a href="${UBER}" target="_blank" rel="noopener">Uber at Stansted</a></p>`;
+h+=`<h2 class="g">Friday car</h2><div class="row"><select id="cars" aria-label="How many hire cars"><option value="1"${SET.cars===1?' selected':''}>One 7-seater</option><option value="2"${SET.cars===2?' selected':''}>Two cars</option></select></div><p class="note">Estimate, not a quote: Sixt about €120 a day for a 7-seater, fuel €55, A1 tolls €36 and Naples parking €10 per car, split seven ways. Check the real price when you book.</p>`;
+h+=`<h2 class="g">Exchange rate (€ per £1, check today’s)</h2><div class="row"><input id="rate" inputmode="decimal" value="${RATE}" aria-label="Euros per pound"></div>`;
+h+=`<h2 class="g">Airbnb address for directions</h2><div class="row"><input id="addr" placeholder="Approximate Prati pin in use" value="${esc(BASE)}" aria-label="Airbnb address"><button class="btn" id="saddr">Save</button></div>`;
+h+=`<div class="row" style="margin-top:14px"><button class="btn" id="copy">Copy our plan</button><button class="btn ghost" id="reset">Reset all four days</button></div><p class="note" style="margin-top:10px">Changes save on this device only. Use Copy to send the plan to the group chat.</p>`}
+else if(POPTAB==='time'){h+=`<h2>Your days</h2><p class="note">Worked out from your stops, how you travel between them and how long you stay. Tap a day to open it.</p>`;
+Object.keys(DEF).forEach(st=>{const x=P[st];h+=`<div class="tday"><h3><button class="lk" data-go="${st}">${SL(st).title}</button><b>${hm(x.start)} to ${hm(x.end)}</b></h3><p class="note">${dtxt(x.end-x.start)} out · ${x.walkKm.toFixed(1)} km on foot${x.free>=15?' · '+dtxt(x.free)+' spare':''}</p>${x.warn.map(w=>`<p class="wn">${esc(w.txt)}</p>`).join('')}</div>`});
+h+=`<p class="note">Flight home on Sunday at 20:05. Be at Ciampino by 18:00.</p>`}
+else{let k=0,r=0,tx=0,dr=0;Object.values(P).forEach(x=>{k+=x.walkKm;r+=x.rides;tx+=x.taxiN;dr+=x.drive});
+h+=`<h2>${k.toFixed(1)} km on foot</h2><p class="note">About ${(Math.round(k*1.35)*1000).toLocaleString('en-GB')} steps over the four days, including walking round the Forum, the Vatican and the hikes.</p>`;
+h+=`<div class="info"><div><small>Metro and bus rides</small><b>${r}</b></div><div><small>Taxi rides</small><b>${tx}</b></div><div><small>By car on Friday</small><b>${Math.round(dr)} km</b></div></div>`;
+h+=`<h2 class="g">By day</h2>`+Object.keys(DEF).map(st=>{const x=P[st];return`<div class="dl"><span>${SL(st).lab}</span><b>${x.walkKm.toFixed(1)} km · ${x.rides} rides${x.taxiN?' · '+x.taxiN+' taxi':''}</b></div>`}).join('');
+h+=`<p class="note" style="margin-top:10px">Walks are measured as the crow flies plus 30%, so real streets can add a little.</p>`}
+$('pop').innerHTML=h}
+function renderPray(){if(!DEF[stage]){closePop();return}const S=STAGES.find(s=>s.id===stage),C=stCity(stage),pt=prayers(2027,1,S.d,...CLL[C]),r=romeNow(),today=r.y===2027&&r.m===1&&r.d===S.d,ref=SIM!=null?SIM:today?r.min:null,K=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'],nx=ref==null?null:K.find(k=>k!=='Sunrise'&&pt[k]>ref),bs=C==='nap'?'brin':'home',inDay=new Set(DAY[stage].map(e=>e.id));
+const ms=Object.entries(POIS).filter(([id,p])=>p.cat==='prayer'&&cityOf(p)===C).sort((a,b)=>(b[0]===popFocus)-(a[0]===popFocus)||km(POIS[bs].ll,a[1].ll)-km(POIS[bs].ll,b[1].ll));
+let h=`<h2>Prayer times</h2><p class="note">${S.title} in ${CNAME[C]}${SIM!=null?' · playing at '+hm(SIM):''}</p><div class="ptimes">${K.map(k=>`<div${k===nx?' class="nx"':''}><small>${k}${k===nx?' · next':''}</small><b>${hm(pt[k])}</b></div>`).join('')}</div>`;
+h+=`<p class="note">Calculated (Muslim World League, Shafi’i Asr), so allow a few minutes either way. Each mosque sets its own congregation times. Qibla from ${CNAME[C]}: about ${qibla(...CLL[C])}° from north, towards the south-east.${S.wd===5?' Jumu’ah is around Dhuhr, but the exact time isn’t published online, so ask at the mosque.':''}</p>`;
+h+=`<h2 class="g">Mosques and prayer rooms in ${CNAME[C]}</h2>`+ms.map(([id,p])=>{const d=km(POIS[bs].ll,p.ll),o=pickMode(legOpts({id:bs},{id}));return`<div class="pc${id===popFocus?' flash':''}"><h3><span>${esc(p.n)}</span></h3><p>${p.d}</p><p class="note">${d.toFixed(1)} km from ${C==='nap'?'the car park':'the Airbnb'}, about ${dtxt(o.min)} ${MBY[o.m]}.${p.tip?' '+p.tip:''}</p><div class="row">${inDay.has(id)?'<span class="okc">In your day</span>':`<button class="btn" data-padd="${id}">Add to ${S.lab}</button>`}<a class="lk" href="${placeUrl(p)}" target="_blank" rel="noopener">Google Maps</a></div></div>`}).join('');
+$('pop').innerHTML=h}
+function renderCred(){const ids=Object.keys(PH).filter(id=>POIS[id]);$('pop').innerHTML=`<h2>Photo credits</h2><p class="note">Photos from Wikimedia Commons, resized for this page. Each name links to the original file and each licence to its terms.</p>${ids.length?ids.map(id=>`<div class="dl"><span>${esc(POIS[id]?POIS[id].n:id)}</span><span style="text-align:right">${credit(PH[id])}</span></div>`).join(''):'<p class="note">The photos did not load.</p>'}`}
+function openPop(m,tab){popMode=m;if(tab)POPTAB=tab;const p=$('pop');p.setAttribute('aria-label',m==='cost'?'Trip tracker':m==='pray'?'Prayer times and mosques':m==='group'?'Group plan':'Photo credits');$('cost').setAttribute('aria-expanded',String(m==='cost'&&POPTAB!=='time'));$('clock').setAttribute('aria-expanded',String(m==='cost'&&POPTAB==='time'));$('pcred').setAttribute('aria-expanded',String(m==='cred'));if(m==='cost')renderPop();else if(m==='pray')renderPray();else if(m==='group')renderGroup();else renderCred();p.hidden=false;p.scrollTop=0}
+function closePop(){$('pop').hidden=true;popFocus=null;['cost','clock','pcred'].forEach(i=>$(i).setAttribute('aria-expanded','false'))}
+/* ---------- group plan: everyone keeps their own plan; ideas are shared and voted on, and the agreed one syncs to every phone ---------- */
+const TMRE=/^([01]\d|2[0-3]):[0-5]\d$/,WANTG=LS.get('rome27-pm','mine')==='group';
+const defAll=()=>{const o={};for(const st in DEF)o[st]=cloneDef(st);return o},dcopy=x=>JSON.parse(JSON.stringify(x));
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+const nm=id=>id&&id===ME?'You':(NAMES[id]||'Someone');
+/* shared data comes from other people: keep only known places and well-formed fields, and the fixed stops must match the app's own */
+function cleanDays(x){const out={};for(const st in DEF){const L=x&&Array.isArray(x[st])?x[st]:null,D=DEF[st],R=[];let ok=!!L&&L.length<=40;
+if(ok)for(const e of L){if(!e||typeof e.id!=='string'||!POIS[e.id]){ok=false;break}const o={id:e.id};if(MODES[e.m])o.m=e.m;if(typeof e.du==='number'&&e.du>=0&&e.du<=600)o.du=Math.round(e.du);['at','af','by'].forEach(k=>{if(typeof e[k]==='string'&&TMRE.test(e[k]))o[k]=e[k]});if(e.fx)o.fx=1;if(e.np)o.np=1;R.push(o)}
+if(ok){const fx=R.filter(e=>e.fx),dfx=D.filter(e=>e.fx);if(fx.length!==dfx.length||fx.some((e,i)=>e.id!==dfx[i].id))ok=false;else fx.forEach((e,i)=>{if(dfx[i].lab)e.lab=dfx[i].lab})}
+out[st]=ok?R:cloneDef(st)}return out}
+const packDays=D=>{const o={};for(const st in DEF)o[st]=D[st].map(e=>{const r={id:e.id};['m','du','at','af','by','fx','np'].forEach(k=>{if(e[k]!=null)r[k]=e[k]});return r});return o};
+function names(ids){if(!GU||!GU.profiles)return;const need=[...new Set(ids)].filter(i=>i&&!(i in NAMES));if(!need.length)return;need.forEach(i=>NAMES[i]='');GU.profiles(need).then(ps=>{need.forEach(i=>{NAMES[i]=(ps&&ps[i]&&ps[i].name)||''});groupChanged()}).catch(()=>{})}
+function tally(){const mem=new Set([...Object.keys(IDEAS),...Object.keys(VOTES)]),cnt={};Object.values(VOTES).forEach(i=>{if(IDEAS[i])cnt[i]=(cnt[i]||0)+1});const all=Object.keys(cnt).find(i=>mem.size>1&&cnt[i]===mem.size)||null;return{mem,cnt,all}}
+function initGroup(){if(typeof claude==='undefined'||!claude||typeof claude.use!=='function')return;GST='wait';const tm=setTimeout(()=>{if(GST==='wait'){GST='err';groupChanged()}},10000);
+Promise.all([claude.use('db'),claude.use('user')]).then(([db,u])=>{if(!db){clearTimeout(tm);GST='off';groupChanged();return}GDB=db;GU=u;if(u&&u.isOwner)u.isOwner().then(v=>{OWNER=!!v;groupChanged()}).catch(()=>{});
+return(u&&u.id?u.id():Promise.resolve(null)).then(id=>{ME=id;let n=0;const got=()=>{n++;if(n>=3&&GST!=='on'){clearTimeout(tm);GST='on'}groupChanged()},fail=()=>{clearTimeout(tm);GST='err';groupChanged()};
+db.collection('ideas').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data()||{};o[d.id]={days:cleanDays(v.days),at:+v.at||0}});IDEAS=o;if(PM==='idea'&&o[GIDEA]){DAY=dcopy(o[GIDEA].days);if(!PDAY){if(RD)buildMarkers(false);renderCost()}}got()},fail);
+db.collection('votes').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data()||{};if(typeof v.idea==='string')o[d.id]=v.idea});VOTES=o;got()},fail);
+db.doc('group/plan').onSnapshot(s=>{const v=s.exists?s.data():null,was=GP&&GP.at;GP=v&&v.days?{days:cleanDays(v.days),from:typeof v.from==='string'?v.from:'',at:+v.at||0}:null;if(PM==='group'&&GP&&was!==GP.at){DAY=dcopy(GP.days);if(!PDAY){if(RD)buildMarkers(false);renderCost()}if(was)toast('The group plan was just updated')}got()},fail)})}).catch(()=>{clearTimeout(tm);GST='err';groupChanged()})}
+function groupChanged(){if(GST==='on'&&WANTG&&!groupChanged.done&&PM==='mine'&&GP){groupChanged.done=1;setPM('group');return}if(!PDAY&&(DEF[stage]||stage==='pre'))renderPanel(true);if(!$('pop').hidden&&popMode==='group')renderGroup()}
+function setPM(m,uid){stopPlay(true);PM=m;GIDEA=m==='idea'?uid:null;DAY=m==='mine'?MYDAY:dcopy(m==='idea'&&IDEAS[uid]?IDEAS[uid].days:GP?GP.days:defAll());view='plan';INS=null;if(m!=='idea')LS.set('rome27-pm',m);refresh();if(DEF[stage]&&RD)fitStage(600)}
+const gfail=()=>toast('That didn’t save. You may only have view access; ask whoever shared the page to let you edit.');
+function shareIdea(){if(!GDB||!ME){toast('Open this on claude.ai, signed in, to share with the group');return}GDB.doc('ideas/'+ME).set({days:packDays(MYDAY),at:Date.now()}).then(()=>GDB.doc('votes/'+ME).set({idea:ME,at:Date.now()})).then(()=>toast('Your plan is shared with the group, with your vote on it')).catch(gfail)}
+function vote(id){if(!GDB||!ME)return;(VOTES[ME]===id?GDB.doc('votes/'+ME).delete():GDB.doc('votes/'+ME).set({idea:id,at:Date.now()})).catch(gfail)}
+function adopt(id){if(!GDB||!IDEAS[id])return;GDB.doc('group/plan').set({days:packDays(IDEAS[id].days),from:id,at:Date.now()}).then(()=>{toast('That’s now the group plan on everyone’s phones');closePop();setPM('group')}).catch(gfail)}
+function copyGroup(){if(!GP)return;UNDO={all:dcopy(MYDAY)};MYDAY=dcopy(GP.days);save();setPM('mine');toast('The group plan is now your own plan too',1)}
+function diffTxt(D,R){const out=[];for(const st in DEF){const a=new Set(D[st].map(e=>e.id)),b=new Set(R[st].map(e=>e.id)),add=[...a].filter(x=>!b.has(x)),rem=[...b].filter(x=>!a.has(x));if(add.length||rem.length){const L=[...add.map(x=>'+ '+POIS[x].n),...rem.map(x=>'− '+POIS[x].n)];out.push(STAGES.find(s=>s.id===st).lab+': '+L.slice(0,4).join(', ')+(L.length>4?' and '+(L.length-4)+' more':''))}}return out}
+function gbar(){if(GST==='off')return '';if(GST!=='on')return`<div class="pmb"><p class="note">${GST==='wait'?'Connecting to the group plan…':'Couldn’t reach the group plan just now.'}</p></div>`;const ni=Object.keys(IDEAS).length;names([GP&&GP.from,GIDEA].filter(Boolean));
+return`<div class="pmb"><div class="seg" role="group" aria-label="Which plan"><button data-pm="mine" aria-pressed="${PM==='mine'}">My plan</button><button data-pm="group" aria-pressed="${PM!=='mine'}">Group plan</button></div>${PM==='mine'?`<div class="pmr"><button class="lk" data-gshare>${IDEAS[ME]?'Update my idea for the group':'Share my plan with the group'}</button><button class="lk" data-gopen>Ideas and votes${ni?' ('+ni+')':''}</button></div>`:`<div class="gban">${PM==='idea'?`Looking at ${esc(nm(GIDEA))}’s idea. <button class="lk" data-gvote="${esc(GIDEA)}">${VOTES[ME]===GIDEA?'✓ Your vote':'Vote for it'}</button>`:GP?`The agreed group plan, from ${esc(nm(GP.from))}’s idea. Everyone sees this one.`:'No agreed plan yet, so this is the original suggestion.'} <button class="lk" data-gopen>Ideas and votes</button>${PM==='group'&&GP?' <button class="lk" data-gcopy>Copy into my plan</button>':''}</div>`}</div>`}
+function renderGroup(){const p=$('pop');if(GST!=='on'){p.innerHTML=`<h2>Group plan</h2><p class="note">${GST==='wait'?'Connecting to the group plan…':GST==='err'?'Couldn’t reach the group plan just now. Try again in a bit.':'The group plan works when this page is opened on claude.ai, signed in, by people it’s shared with. Here it only keeps your own plan on this device.'}</p>`;return}
+const{mem,cnt,all}=tally(),ref=GP?GP.days:defAll(),ids=Object.keys(IDEAS).sort((a,b)=>(cnt[b]||0)-(cnt[a]||0)||IDEAS[b].at-IDEAS[a].at);names([...mem,GP&&GP.from].filter(Boolean));
+let h=`<h2>Group plan</h2><p class="note">Everyone plays with their own plan. Share yours as an idea and vote for the one you like. When everyone who has joined in votes for the same idea, it becomes the group plan on all your phones.</p>`;
+h+=`<div class="gst">${GP?`Agreed plan: ${esc(nm(GP.from))}’s idea, set ${ago(GP.at)}.`:'No agreed plan yet.'} ${mem.size} ${mem.size===1?'person has':'people have'} joined in.</div>`;
+h+=`<div class="row"><button class="btn" data-gshare>${IDEAS[ME]?'Update my idea with my plan':'Share my plan as an idea'}</button>${GP?'<button class="btn ghost" data-pm="group">See the group plan</button>':''}</div>`;
+h+=ids.length?ids.map(id=>{const I=IDEAS[id],sv=DAY;DAY=I.days;const c=Math.round(totals().t/RATE);DAY=sv;const voters=Object.keys(VOTES).filter(v=>VOTES[v]===id),mine=VOTES[ME]===id,df=diffTxt(I.days,ref),cur=GP&&GP.from===id;
+return`<div class="pc gi"><h3><span>${esc(nm(id))}${id===ME?'r idea':'’s idea'}</span><span class="pr">£${c} each</span></h3><p class="note">Updated ${ago(I.at)}${cur?' · the current group plan':''}</p>${df.length?`<ul class="gdf">${df.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p class="note">Same stops as ${GP?'the group plan':'the original plan'}.</p>`}<p class="note">${voters.length?voters.length+' '+(voters.length===1?'vote':'votes')+': '+voters.map(v=>esc(nm(v))).join(', '):'No votes yet'}</p>
+<div class="row"><button class="btn ghost" data-glook="${esc(id)}">Look at it</button><button class="btn${mine?'':' ghost'}" data-gvote="${esc(id)}" aria-pressed="${mine}">${mine?'✓ Your vote':'Vote for it'}</button>${!cur&&(all===id||OWNER)?`<button class="btn" data-gadopt="${esc(id)}">${all===id?'Everyone agrees: make it the group plan':'Make it the group plan'}</button>`:''}</div></div>`}).join(''):'<p class="note">No ideas yet. Be the first to share yours.</p>';
+p.innerHTML=h}
+function setClock(s){const c=$('clock');if(!c)return;if(s){$('clk').textContent=hm(s.t);$('clks').textContent=s.sub||(s.lab+' · '+eur(s.v)+' so far');c.classList.add('sim');c.setAttribute('aria-label','Playing '+s.lab+': '+hm(s.t))}else{const r=romeNow();$('clk').textContent=r.hm;$('clks').textContent='Rome time';c.classList.remove('sim');c.setAttribute('aria-label','Rome time '+r.hm+'. Open the day timings')}}
+/* ---------- map ---------- */
+let PKD=null,PK=null,PKC=null,pkF=null,RD=null,EU=null,LD=null,NP=null,A1=null,WALK=null,PDAY=null,SIM=null,DRV=null,DRVC=null,DRVA=null,DRVB=null,PDIR=null,playF=null,carF=null,PLAY=0,PLAYING=false,TIND=null,CPV=null,CPR=0;
+const svg=d3.select('#map'),world=d3.select('#world'),gR=d3.select('#rome'),gN=d3.select('#nap'),gE=d3.select('#eu'),ovm=d3.select('#ovm'),ovr=d3.select('#ovr');
+const merc=(ll,S,ox,oy)=>[(ll[1]+180)/360*S-ox,(1-Math.log(Math.tan(ll[0]*Math.PI/180)+1/Math.cos(ll[0]*Math.PI/180))/Math.PI)/2*S-oy];
+const proj=ll=>merc(ll,RD.S,RD.ox,RD.oy),projE=ll=>merc(ll,EU.E,EU.ox,EU.oy),pj=projE;
+let rR=1,cR=[0,0],rN=1,cN=null,FLY=0;const sm=(k,a,b)=>{const t=Math.min(1,Math.max(0,Math.log(k/a)/Math.log(b/a)));return t*t*(3-2*t)};
+const zoom=d3.zoom().scaleExtent([.02,4200]).on('zoom',e=>{peek.hidden=true;T=e.transform;cam();place()});
+/* one camera in Europe units; each layer gets its own transform so precision holds from Europe down to a Rome street */
+function cam(){if(!T||!EU)return;const k=T.k,el=$('map'),deep=k>1500;el.classList.toggle('deep',deep);gE.style('display',deep?'none':null);if(!deep){gE.attr('transform',T);gE.select('.eu-land2').style('opacity',sm(k,3,8))}
+if(RD){const o=sm(k,2.5,6);gR.style('display',o>0?null:'none').style('opacity',o<1?o:null);if(o>0)gR.attr('transform',`translate(${T.x+k*cR[0]},${T.y+k*cR[1]}) scale(${k*rR})`)}
+if(cN){const o=sm(k,4,9);gN.style('display',o>0?null:'none').style('opacity',o<1?o:null);if(o>0)gN.attr('transform',`translate(${T.x+k*cN[0]},${T.y+k*cN[1]}) scale(${k*rN})`)}
+el.classList.toggle('z1',k>30);el.classList.toggle('z2',k>60);el.classList.toggle('z3',k>135);el.classList.toggle('zl',k>1.5)}
+svg.call(zoom).on('dblclick.zoom',null);zoom.on('start.play',e=>{if(e.sourceEvent&&PLAYING)stopPlay()});
+async function getJSON(u,lab){const r=await fetch(u);if(!r.ok)throw new Error(u);const rd=r.body&&r.body.getReader?r.body.getReader():null;if(!rd)return r.json();const parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('loader').textContent=lab+' '+Math.round(n/1024)+' KB'}const all=new Uint8Array(n);let o=0;parts.forEach(p=>{all.set(p,o);o+=p.length});return JSON.parse(new TextDecoder().decode(all))}
+function drawBase(){rR=EU.E/RD.S;cR=[RD.ox*rR-EU.ox,RD.oy*rR-EU.oy];const L=RD.layers,add=(cls,d)=>{if(d)gR.append('path').attr('class',cls).attr('d',d)};
+add('l-park',L.park);add('l-lake',L.lake);add('vat',RD.landmarks.vatican);add('l-river',L.river);
+['minor','pedestrian','tertiary','secondary','primary','motorway','runway'].forEach(k=>add('rd l-'+k,L[k]));
+[['A','#F68B1F'],['B','#3783C6'],['C','#57B947']].forEach(([k,c])=>{if(L['metro'+k])gR.append('path').attr('class','l-metro').attr('stroke',c).attr('d',L['metro'+k])});
+['colosseum','pantheon','stpeters','castel','mosque','olimpico'].forEach(k=>add('lmk',RD.landmarks[k]));
+gE.append('path').attr('class','eu-land').attr('d',EU.land);gE.append('path').attr('class','eu-land2').attr('d',EU.land)}
+function drawNaples(){if(!NP||!EU||cN)return;rN=EU.E/NP.S;cN=[NP.ox*rN-EU.ox,NP.oy*rN-EU.oy];const L=NP.layers,add=(cls,d)=>{if(d)gN.append('path').attr('class',cls).attr('d',d)};
+add('n-land',L.land);add('n-sea',L.sea);add('n-isl',L.island);add('l-park',L.park);
+['minor','pedestrian','tertiary','secondary','primary','motorway','runway'].forEach(k=>add('rd l-'+k,L[k]));
+if(L.fun)gN.append('path').attr('class','l-metro l-fun').attr('d',L.fun);if(L.metro1)gN.append('path').attr('class','l-metro').attr('stroke','#e3a21a').attr('d',L.metro1);
+Object.values(NP.landmarks).forEach(d=>add('lmk',d));cam()}
+let napQ=null;const napP=()=>napQ||(napQ=Promise.all(['data/naples.json','data/a1.json'].map(u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null))).then(([n,a])=>{if(n)NP=n;if(a)A1=a;drawNaples();return NP}));
+function drawLondon(){if(!LD||!EU||$('lonl'))return;const r=EU.E/LD.S,g=gE.append('g').attr('id','lonl').attr('transform',`translate(${LD.ox*r-EU.ox},${LD.oy*r-EU.oy}) scale(${r})`),L=LD.layers,add=(c,d)=>{if(d)g.append('path').attr('class',c).attr('d',d)};add('l-lake',L.lake);add('l-river',L.river);add('rd l-primary',L.primary);add('rd l-trunk',L.trunk);add('rd l-motorway',L.motorway);add('rd l-runway',L.runway)}
+function pad(){const pn=$('panel').getBoundingClientRect(),mob=innerWidth<=720,lb=$('lbar'),lt=lb&&!lb.hidden?lb.getBoundingClientRect().bottom+30:0;return mob?{l:24,r:62,t:Math.max(150,lt),b:innerHeight-pn.top+46}:{l:pn.right+40,r:70,t:Math.max(120,lt),b:40}}
+function fit(pts,dur,mn0){if(!pts.length)return;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const mn=mn0||(mode==='eu'?600:1400*rR);if(x1-x0<mn){const c=(x0+x1)/2;x0=c-mn/2;x1=c+mn/2}if(y1-y0<mn){const c=(y0+y1)/2;y0=c-mn/2;y1=c+mn/2}
+const p=pad(),w=Math.max(120,innerWidth-p.l-p.r),h=Math.max(120,innerHeight-p.t-p.b),k=Math.min(w/(x1-x0),h/(y1-y0)),tx=p.l+(w-(x1-x0)*k)/2-x0*k,ty=p.t+(h-(y1-y0)*k)/2-y0*k;
+const z=d3.zoomIdentity.translate(tx,ty).scale(k);let d=dur;if(d===-1){if(!T)d=0;else{const c=[innerWidth/2,innerHeight/2],v=t=>[(c[0]-t.x)/t.k,(c[1]-t.y)/t.k,innerWidth/t.k];d=Math.max(700,Math.min(2400,d3.interpolateZoom(v(T),v(z)).duration*.75))}}
+if(RM())d=0;FLY=d;(d?svg.transition().duration(d).ease(d3.easeCubicInOut):svg).call(zoom.transform,z)}
+let MK=[],LEGS=[],ARC=null;
+
+function gc(a,b){const r=Math.PI/180,v=ll=>[Math.cos(ll[0]*r)*Math.cos(ll[1]*r),Math.cos(ll[0]*r)*Math.sin(ll[1]*r),Math.sin(ll[0]*r)],A=v(a),B=v(b),om=Math.acos(A[0]*B[0]+A[1]*B[1]+A[2]*B[2]),out=[];for(let i=0;i<=60;i++){const t=i/60,s1=Math.sin((1-t)*om)/Math.sin(om),s2=Math.sin(t*om)/Math.sin(om),x=s1*A[0]+s2*B[0],y=s1*A[1]+s2*B[1],z=s1*A[2]+s2*B[2];out.push([Math.atan2(z,Math.hypot(x,y))/r,Math.atan2(y,x)/r])}return out}
+function flightFrac(){const now=Date.now(),[a,b]=stage==='home'?[RDEP,RARR]:[DEP,ARR];return now<a?0:now>b?1:(now-a)/(b-a)}
+function buildMarkers(animate){peek.hidden=true;ovm.selectAll('*').remove();ovr.selectAll('*').remove();MK=[];LEGS=[];ARC=null;DRV=null;WALK=null;PK=null;PKC=null;const S=STAGES.find(s=>s.id===stage);$('map').classList.toggle('ex',view==='explore');
+if(mode==='eu'){const a=stage==='home'?CIAP:STN,b=stage==='home'?STN:CIAP;ARC=gc(a,b);ovr.append('path').attr('class','arc');
+if(stage!=='pre'&&LD){DRV=LD.route.pts;DRVA=UKHOME;DRVB=STN;DRVC=[0];for(let i=1;i<DRV.length;i++)DRVC.push(DRVC[i-1]+km(DRV[i-1],DRV[i]));const dd=Math.round(FLY*.5)+150+'ms';ovr.append('path').attr('class','drvd');['drvc','drv'].forEach(c=>{const q=ovr.append('path').attr('class',c+(animate&&!RM()?' draw':'')).attr('pathLength',1);q.node().style.animationDelay=dd});
+LTOWNS.forEach(([n,la,lo,b])=>{const t=ovm.append('text').attr('class','tw'+(b?' big':'')).text(n);MK.push({g:t,ll:[la,lo]})});
+LD.route.shields.forEach(s=>{if(!/^(M11|A406|A120)$/.test(s.ref))return;const g=ovm.append('g').attr('class','shd'),m=s.ref[0]==='M',w=s.ref.length*8+12;g.append('rect').attr('x',-w/2).attr('y',-9).attr('width',w).attr('height',18).attr('rx',4).attr('fill',m?'#1d5fbf':'#00703c').attr('stroke','#fff').attr('stroke-width',1.5);g.append('text').attr('fill',m?'#fff':'#ffd200').text(s.ref);MK.push({g,ll:s.ll})});
+const hg=ovm.append('g').attr('class','mk on');hg.append('circle').attr('class','c').attr('r',13).attr('fill','#1b1a19').attr('stroke','#fff').attr('stroke-width',2.5);hg.append('use').attr('href','#i-home').attr('x',-8).attr('y',-8).attr('width',16).attr('height',16).attr('fill','#fff');hg.append('text').attr('class','ml').attr('x',18).attr('y',4).text('North London');MK.push({g:hg,ll:UKHOME});
+const bg=ovm.append('g').attr('class','bub'),bb=bg.append('g');bb.append('rect').attr('x',16).attr('y',-24).attr('width',146).attr('height',46).attr('rx',10);bb.append('use').attr('href','#i-car').attr('x',25).attr('y',-18).attr('width',20).attr('height',20).attr('fill',S.c);bb.append('text').attr('x',51).attr('y',-2).text('46 min');bb.append('text').attr('class','b2').attr('x',25).attr('y',15).text('35.2 mi · A406 and M11');MK.push({g:bg,bi:bb,ll:DRV[Math.floor(DRV.length*.42)]});
+const car=ovm.append('g').attr('class','car').style('display','none');car.append('circle').attr('r',15).attr('fill',S.c).attr('stroke','#fff').attr('stroke-width',2.5);car.append('use').attr('href','#'+(SET.uk==='drive'?'i-car':'i-taxi')).attr('x',-10).attr('y',-10).attr('width',20).attr('height',20).attr('fill','#fff');MK.push({g:car,car:1});
+if(stage==='out'&&PKD){PK=PKD.pts;PKC=[0];for(let i=1;i<PK.length;i++)PKC.push(PKC[i-1]+km(PK[i-1],PK[i]));['pkc','pk'].forEach(c=>{const q=ovr.append('path').attr('class',c+(animate&&!RM()?' draw':'')).attr('pathLength',1);q.node().style.animationDelay=dd});const tt=pkTimes();PKD.stops.slice(0,-1).forEach((p,i)=>{const g=ovm.append('g').attr('class','mk on pks').attr('data-pk',i);g.append('circle').attr('class','c').attr('r',8).attr('fill','#c98a00').attr('stroke','#fff').attr('stroke-width',2.5);g.append('text').attr('class','ml').attr('x',13).attr('y',4).text(p.n+' '+hm(tt.stops[i].t));MK.push({g,ll:p.ll})});const pc=ovm.append('g').attr('class','car').style('display','none');pc.append('circle').attr('r',14).attr('fill','#c98a00').attr('stroke','#fff').attr('stroke-width',2.5);pc.append('use').attr('href','#i-car').attr('x',-9).attr('y',-9).attr('width',18).attr('height',18).attr('fill','#fff');MK.push({g:pc,pcar:1})}}
+[[STN,'London Stansted'],[CIAP,'Rome Ciampino']].forEach(([ll,n])=>{const g=ovm.append('g').attr('class','mk on');g.append('circle').attr('class','c').attr('r',9).attr('fill',S.c).attr('stroke','#fff').attr('stroke-width',2.5);g.append('text').attr('class','ml').attr('x',14).attr('y',4).text(n);MK.push({g,ll})});
+[['UNITED KINGDOM',52.6,-1.6],['FRANCE',46.6,2.4],['ITALY',43.2,11.6],['SWITZERLAND',46.8,8.2],['GERMANY',50.8,10.3],['SPAIN',40.3,-3.6],['MEDITERRANEAN SEA',39.2,7.5]].forEach(([n,la,lo])=>{const t=ovm.append('text').attr('class','eul').text(n);MK.push({g:t,ll:[la,lo]})});
+const pl=ovm.append('g').attr('class','plane');pl.append('circle').attr('r',16).attr('fill',S.c).attr('stroke','#fff').attr('stroke-width',2.5);pl.append('g').attr('class','rot').append('use').attr('href','#i-air').attr('x',-10).attr('y',-10).attr('width',20).attr('height',20).attr('fill','#fff');MK.push({g:pl,plane:1});place();popIn(animate);return}
+if(stCity(stage)==='rome'){NB.forEach(([n,la,lo])=>{const t=ovm.append('text').attr('class','nb').text(n);MK.push({g:t,ll:[la,lo]})});
+Object.entries(RD.stations).forEach(([n,ll])=>{if(ll[0]<41.865||ll[0]>41.935||ll[1]<12.44||ll[1]>12.525)return;const g=ovm.append('g').attr('class','st');g.append('circle').attr('r',3.5);g.append('text').attr('x',6).attr('y',4).text(n.split(' - ')[0]);MK.push({g,ll})})}
+else if(NP){NNB.forEach(([n,la,lo])=>{const t=ovm.append('text').attr('class','nb').text(n);MK.push({g:t,ll:[la,lo]})});Object.entries(NP.stations).forEach(([n,ll])=>{if(ll[0]<40.826||ll[0]>40.866||ll[1]<14.215||ll[1]>14.292)return;const g=ovm.append('g').attr('class','st');g.append('circle').attr('r',3.5);g.append('text').attr('x',6).attr('y',4).text(n);MK.push({g,ll})})}
+if(stCity(stage)==='nap'&&A1){DRV=A1.pts;DRVA=SIXT;DRVB=BRIN;DRVC=[0];for(let i=1;i<DRV.length;i++)DRVC.push(DRVC[i-1]+km(DRV[i-1],DRV[i]));const fl=Math.max(900,FLY);ovr.append('path').attr('class','drvd');['drvc','drv'].forEach(c=>{const q=ovr.append('path').attr('class',c+(animate&&!RM()?' draw':'')).attr('pathLength',1);q.node().style.animationDelay='0ms';q.node().style.animationDuration=fl+'ms'});
+ITOWNS.forEach(([n,la,lo,b])=>{const t=ovm.append('text').attr('class','tw it'+(b?' big':'')).text(n);MK.push({g:t,ll:[la,lo]})});
+[.3,.66].forEach(f=>{const g=ovm.append('g').attr('class','shd');g.append('rect').attr('x',-14).attr('y',-9).attr('width',28).attr('height',18).attr('rx',4).attr('fill','#00703c').attr('stroke','#fff').attr('stroke-width',1.5);g.append('text').attr('fill','#fff').text('A1');MK.push({g,ll:DRV[Math.floor(DRV.length*f)]})});
+const bg=ovm.append('g').attr('class','bub'),bb=bg.append('g');bb.append('rect').attr('x',16).attr('y',-24).attr('width',158).attr('height',46).attr('rx',10);bb.append('use').attr('href','#i-car').attr('x',25).attr('y',-18).attr('width',20).attr('height',20).attr('fill',S.c);bb.append('text').attr('x',51).attr('y',-2).text('About '+dtxt(150));bb.append('text').attr('class','b2').attr('x',25).attr('y',15).text(Math.round(A1.km)+' km · A1 motorway');MK.push({g:bg,bi:bb,ll:DRV[Math.floor(DRV.length*.45)]});
+const car=ovm.append('g').attr('class','car').style('display','none');car.append('circle').attr('r',15).attr('fill',S.c).attr('stroke','#fff').attr('stroke-width',2.5);car.append('use').attr('href','#i-car').attr('x',-10).attr('y',-10).attr('width',20).attr('height',20).attr('fill','#fff');MK.push({g:car,car:1})}
+const C=stCity(stage),L=DAY[stage]||[],ex=view==='explore',P=L.length?dayPlan(stage):null,SPC=['home','cia','sixt','brin','termini'],num={},seen=new Set(L.map(e=>e.id)),pins=[];let n=0;
+L.forEach(e=>{if(!SPC.includes(e.id)&&!num[e.id])num[e.id]=++n});
+Object.keys(POIS).forEach(id=>{const p=POIS[id];if(seen.has(id)||cityOf(p)!==C||SPC.includes(id))return;if(ex?(ADDF==='all'||p.cat===ADDF):LAYERS.includes(p.cat))pins.push([id,ex?'alt':'lay'])});
+if(P&&!ex&&LAYERS.includes('way')){const ow=new Set();P.rows.forEach(rw=>{if(rw.type==='leg'&&!rw.o.x)onWay(stage,rw.i,rw.o.m).forEach(x=>ow.add(x.id))});ow.forEach(id=>{const j=pins.findIndex(q=>q[0]===id);if(j>=0)pins.splice(j,1);pins.push([id,'lay way'])})}
+seen.forEach(id=>pins.push([id,'on']));
+/* legs between stops, styled by how you travel; the A1 drive is drawn separately */
+if(P&&!ex)P.rows.forEach(rw=>{if(rw.type!=='leg'||rw.o.x)return;const a=POIS[L[rw.i-1].id].ll,b=POIS[L[rw.i].id].ll;if(km(a,b)<.05)return;const pa=pj(a),pb=pj(b),dx=pb[0]-pa[0],dy=pb[1]-pa[1],pc=[(pa[0]+pb[0])/2-dy*.12,(pa[1]+pb[1])/2+dx*.12],cls=' m-'+rw.o.m,p1=ovr.append('path').attr('class','legc'+cls),p2=ovr.append('path').attr('class','leg'+cls);
+if(animate&&!RM())[p1,p2].forEach(q=>{q.classed('fadein',true);q.node().style.animationDelay=Math.round(FLY*.55)+250+LEGS.length*70+'ms'});LEGS.push({i:rw.i,pa,pb,pc,p1,p2})});
+pins.forEach(([id,k])=>{const p=POIS[id],c=CATS[p.cat],g=ovm.append('g').attr('class','mk '+k).attr('data-id',id).attr('tabindex',0).attr('role','button').attr('aria-label',p.n+(p.cat==='prayer'?', prayer times':''));
+if(k==='on'&&num[id]){g.append('circle').attr('class','c').attr('r',13).attr('fill',S.c).attr('stroke','#fff').attr('stroke-width',2.5);g.append('text').attr('class','num').text(num[id])}
+else{const r=id==='home'?15:k==='on'?12:k==='alt'?10:9,al=k==='alt';g.append('circle').attr('class','c').attr('r',r).attr('fill',al?'#fff':c[1]).attr('stroke',al?c[1]:'#fff').attr('stroke-width',al?2.5:2);g.append('use').attr('href','#'+c[2]).attr('x',-r*.62).attr('y',-r*.62).attr('width',r*1.24).attr('height',r*1.24).attr('fill',al?c[1]:'#fff')}
+if(k==='lay way')g.insert('circle',':first-child').attr('class','wr').attr('r',14);g.append('text').attr('class','ml').attr('x',19).attr('y',4).text(p.n);g.append('title').text(p.n+(p.cat==='prayer'?' (tap for prayer times)':k==='lay way'?' (on the way)':''));MK.push({g,ll:p.ll,id})});
+const wk=ovm.append('g').attr('class','walker').style('display','none');wk.append('circle').attr('r',14).attr('fill',S.c).attr('stroke','#fff').attr('stroke-width',2.5);wk.append('use').attr('href','#i-walk').attr('x',-9).attr('y',-9).attr('width',18).attr('height',18).attr('fill','#fff');MK.push({g:wk,walker:1});
+place();popIn(animate);
+}
+function place(){if(!T)return;const se=p=>[T.applyX(p[0]),T.applyY(p[1])],sc=ll=>se(pj(ll)),f=p=>p[0].toFixed(1)+' '+p[1].toFixed(1),tr=p=>`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`;
+MK.forEach(m=>{if(m.pcar){if(pkF==null||!PKC){m.g.style('display','none');return}m.g.style('display',null).attr('transform',tr(sc(alongPk(pkF))));return}if(m.car){if(carF==null||!DRVC){m.g.style('display','none');return}m.g.style('display',null).attr('transform',tr(sc(alongDrv(carF))));return}
+if(m.walker){if(!WALK){m.g.style('display','none');return}m.g.style('display',null).attr('transform',tr(se(WALK.pe)));m.g.select('use').attr('href','#'+WALK.ic);return}
+if(m.plane){const fr=playF!=null?playF:flightFrac(),i=Math.min(59,Math.floor(fr*60)),a=sc(ARC[i]),b=sc(ARC[i+1]),t=fr*60-i,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+90;m.g.attr('transform',tr([x,y]));m.g.select('.rot').attr('transform',`rotate(${ang.toFixed(1)})`);return}
+const q=sc(m.ll);m.xy=q;m.g.attr('transform',tr(q));if(m.bi)m.bi.attr('transform',q[0]+170>innerWidth-62?'translate(-178,0)':null)});
+/* labels: stops in the day win, then layer pins once zoomed in; a label that would overlap is hidden */
+const big=T.k>60,boxes=[],labs=MK.filter(m=>m.id&&m.xy&&(m.g.classed('on')||m.g.classed('hl')||(big&&(m.g.classed('lay')||m.g.classed('alt'))))).sort((a,b)=>b.g.classed('on')-a.g.classed('on'));labs.forEach(m=>boxes.push([m.xy[0]-14,m.xy[1]-14,m.xy[0]+14,m.xy[1]+14]));
+labs.forEach(m=>{const nd=m.g.select('.ml').node();if(!nd)return;if(m.w==null)m.w=nd.getComputedTextLength?nd.getComputedTextLength():90;const[x,y]=m.xy,b=[x+18,y-9,x+20+m.w,y+7],hit=boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);nd.style.visibility=hit&&!m.g.classed('hl')?'hidden':'';if(!hit)boxes.push(b)});
+if(DRV){const d='M'+DRV.map(sc).map(f).join('L');ovr.select('.drv').attr('d',d);ovr.select('.drvc').attr('d',d);ovr.select('.drvd').attr('d','M'+f(sc(DRVA))+'L'+f(sc(DRV[0]))+'M'+f(sc(DRV[DRV.length-1]))+'L'+f(sc(DRVB)))}
+if(PK){const d='M'+PK.map(sc).map(f).join('L');ovr.select('.pk').attr('d',d);ovr.select('.pkc').attr('d',d)}
+if(ARC)ovr.select('.arc').attr('d','M'+ARC.map(sc).map(f).join('L'));
+LEGS.forEach(l=>{const d='M'+f(se(l.pa))+'Q'+f(se(l.pc))+' '+f(se(l.pb));l.p1.attr('d',d);l.p2.attr('d',d)})}
+const bez=(l,t)=>{const u=1-t;return[u*u*l.pa[0]+2*u*t*l.pc[0]+t*t*l.pb[0],u*u*l.pa[1]+2*u*t*l.pc[1]+t*t*l.pb[1]]};
+function alongPk(f){const L=PKC[PKC.length-1]*f;let i=1;while(i<PKC.length-1&&PKC[i]<L)i++;const a=PK[i-1],b=PK[i],t=Math.min(1,Math.max(0,(L-PKC[i-1])/((PKC[i]-PKC[i-1])||1)));return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+function pkTimes(){if(!PKD)return null;const n=PKD.stops.length-1,drive=PKD.stops.reduce((a,x)=>a+x.min,0),st=Math.floor((toMin('03:20')-drive-3*n)/5)*5;let t=st;const stops=PKD.stops.map((x,i)=>{t+=x.min;const at=t;if(i<n)t+=3;return{n:x.n,t:at}});return{start:st,stops,end:stops[n].t}}
+function alongDrv(f){const L=DRVC[DRVC.length-1]*f;let i=1;while(i<DRVC.length-1&&DRVC[i]<L)i++;const a=DRV[i-1],b=DRV[i],t=Math.min(1,Math.max(0,(L-DRVC[i-1])/((DRVC[i]-DRVC[i-1])||1)));return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+/* pins pop in as the camera arrives: an inner group scales from the pin's own origin */
+function popIn(on){if(!on||RM())return;const base=Math.round(FLY*.55);let i=0;MK.forEach(m=>{const el=m.g.node();if(!el||m.plane||m.car||m.walker)return;if(el.tagName==='text'){el.classList.add('fadein');el.style.animationDelay=base+250+'ms';return}const gi=document.createElementNS('http://www.w3.org/2000/svg','g');gi.setAttribute('class','pin');while(el.firstChild)gi.append(el.firstChild);el.append(gi);gi.style.animationDelay=base+Math.min(700,i++*30)+'ms'})}
+const FAR=['cia','mosque','olimpico','gladiator','callisto','sebastiano','appia','acquedotti','alhuda','masjeed','imammahdi','baitulhamd','musalla1','pompeii','vesuvius','catacombsg'];
+function fitStage(dur){if(mode==='eu'){if(stage!=='pre'&&LD&&leg==='drive'){fit([UKHOME,STN,[STN[0],STN[1]+.16],...LD.route.pts,...(stage==='out'&&PKD?PKD.pts:[])].map(projE),dur,30);return}fit([STN,CIAP,[53.5,-2],[40.5,15],[41.8,18.5]].map(projE),dur);return}
+const C=stCity(stage);let ids;if(view==='explore')ids=Object.keys(POIS).filter(i=>cityOf(POIS[i])===C&&!FAR.includes(i));else{ids=(DAY[stage]||[]).map(e=>e.id).filter(i=>cityOf(POIS[i])===C&&(C==='rome'||i!=='home'));if(stage==='thu')ids=ids.filter(i=>i!=='cia')}if(!ids.length)ids=[C==='nap'?'brin':'home'];fit([...new Set(ids)].map(i=>projE(POIS[i].ll)),dur)}
+/* ---------- panel ---------- */
+function posInd(anim){const a=$('tab-'+stage),ind=$('tabs').querySelector('.tind');if(!a||!ind)return;const to={x:a.offsetLeft,w:a.offsetWidth,c:STAGES.find(s=>s.id===stage).c};ind.style.transition='none';if(anim&&TIND&&!RM()){ind.style.transform=`translateX(${TIND.x}px)`;ind.style.width=TIND.w+'px';ind.style.backgroundColor=TIND.c;void ind.offsetWidth;ind.style.transition=''}ind.style.transform=`translateX(${to.x}px)`;ind.style.width=to.w+'px';ind.style.backgroundColor=to.c;TIND=to}
+function renderTabs(){$('tabs').innerHTML='<i class="tind" aria-hidden="true"></i>'+STAGES.map(s=>`<button class="tab" role="tab" id="tab-${s.id}" aria-selected="${s.id===stage}" tabindex="${s.id===stage?0:-1}" style="--tc:${s.c}" data-st="${s.id}"><b>${s.lab}</b><span>${s.sub}</span></button>`).join('');posInd(true);const a=$('tab-'+stage);if(a)a.scrollIntoView({block:'nearest',inline:'center'})}
+function liveChips(){const r=romeNow(),now=Date.now(),d=(DEP-now)/864e5;let cd;if(now<DEP)cd=d>=1?Math.floor(d)+' days '+Math.floor((d%1)*24)+'h to take-off':Math.floor(d*24)+'h '+Math.floor((d*24%1)*60)+'m to take-off';else if(now<RARR)cd='Trip in progress';else cd='Trip done';return stage==='pre'?'':`<span class="chip">${cd}</span>`}
+function head(){const S=STAGES.find(s=>s.id===stage);document.documentElement.style.setProperty('--sc',S.c);$('ph').innerHTML=`<h1>${S.title}</h1><p>${S.dek}</p><div class="live" id="live">${liveChips()}</div>`}
+const llq=id=>id==='home'?encodeURIComponent(origin()):POIS[id].ll.join(','),legUrl=(a,b,m)=>`https://www.google.com/maps/dir/?api=1&origin=${llq(a)}&destination=${llq(b)}&travelmode=${MODES[m][2]}`;
+const PLAYI='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+function stopHTML(rw,now){const{e,p,i,t0,t1,du,v,w}=rw,c=CATS[p.cat],L=DAY[stage],S=STAGES.find(s=>s.id===stage),C=cityOf(p),cur=now!=null&&now>=t0&&now<Math.max(t1,t0+1);
+const canMv=d=>{const q=L[i+d];return!e.fx&&q&&!q.fx&&cityOf(POIS[q.id])===C};
+const tg=(rw.out?'<span class="tg">Shut inside by then, so just the outside (free)</span>':'')+(p.hal?`<span class="tg ${HAL[p.hal][1]}">${HAL[p.hal][0]}</span>`:'')+(p.tags||[]).map(t=>`<span class="tg">${t}</span>`).join('')+(p.cat==='prayer'?`<span class="tg">${S.wd===5?'Confirm the Jumu’ah time with the mosque':'Check prayer times with the mosque'}</span>`:'')+w.map(x=>`<span class="wn">${x.charAt(0).toUpperCase()+x.slice(1)}</span>`).join('');
+const sub=[e.lab&&e.id!=='home'?esc(p.n):'',du?dtxt(du)+', until '+hm(t1):'',e.at&&i>0?'time set: '+e.at:'',e.af?'check-in from '+e.af:'',e.by?'done by '+e.by:''].filter(Boolean).join(' · ');
+const durOk=e.id!=='cia'&&!(e.fx&&!du);
+let h=`<li class="sp${e.fx?' fx':''}${cur?' now':''}" data-i="${i}" data-id="${e.id}"><div class="sh"><span class="tm">${hm(t0)}</span><span class="ci" style="--cc:${c[1]}"><svg aria-hidden="true"><use href="#${c[2]}"/></svg></span><span class="sm"><b>${esc(e.lab||p.n)}</b>${sub?`<small>${sub}</small>`:''}</span><span class="pr">${v?eur(v):''}</span></div>`;
+if(tg)h+=`<div class="meta">${tg}</div>`;
+if(!RO()&&(durOk||!e.fx))h+=`<div class="sa">${durOk?`<button data-du="${i}" data-d="-15" aria-label="Stay 15 minutes less at ${esc(p.n)}"${du<=10?' disabled':''}>−15</button><span class="dv">${dtxt(du)}</span><button data-du="${i}" data-d="15" aria-label="Stay 15 minutes longer at ${esc(p.n)}">+15</button>`:''}<span class="sx"></span>${e.fx?'':`<button data-mv="${i}" data-d="-1" aria-label="Move ${esc(p.n)} earlier"${canMv(-1)?'':' disabled'}>↑</button><button data-mv="${i}" data-d="1" aria-label="Move ${esc(p.n)} later"${canMv(1)?'':' disabled'}>↓</button><button data-rm="${i}" aria-label="Remove ${esc(p.n)}">✕</button>`}</div>`;
+const tset=!RO()&&!(e.id==='cia'&&i===0);
+h+=`<details><summary>Details${tset?', set a time':''} and links</summary>${phFig(e.id)}<p>${p.d}</p>${p.tip?`<p><b>Tip:</b> ${p.tip}</p>`:''}${hoursTxt(p,S.wd)?`<p>Hours on ${S.lab}: ${hoursTxt(p,S.wd)}</p>`:''}${tset?`<div class="row"><label class="fld">${i===0?'Start the day at':'Be here at'}<input type="time" data-at="${i}" value="${e.at||''}"></label>${e.at&&!e.fx?`<button class="btn ghost" data-atclr="${i}">Clear the time</button>`:''}</div><p class="note">${i===0?'Everything after this moves with it.':'If you’d get here early, the gap shows as spare time. If you’d be late, you’ll see a warning.'}</p>`:''}<p>${p.url?`<a class="lk" href="${p.url}" target="_blank" rel="noopener">Official site</a>`:''}${e.id!=='home'?`<a class="lk" href="${placeUrl(p)}" target="_blank" rel="noopener">Google Maps</a>`:''}</p></details></li>`;return h}
+function legHTML(rw){const{opts,o,i}=rw,L=DAY[stage],a=L[i-1].id,b=L[i].id,B=POIS[b];
+if(o.x)return`<li class="lg m-car" data-lg="${i}"><span class="lm"><svg aria-hidden="true"><use href="#i-car"/></svg>${dtxt(o.min)} drive. ${o.note}</span>${RM()?'':`<button class="lk" data-drive="${cityOf(POIS[a])==='nap'?'back':'out'}">${PDIR?'Stop the drive':'Play the drive'}</button>`}<a class="lk" href="${legUrl(a,b,'car')}" target="_blank" rel="noopener">Route</a></li>`;
+return`<li class="lg m-${o.m}" data-lg="${i}"><span class="lopts" role="group" aria-label="How to get to ${esc(B.n)}">${opts.map(x=>`<button data-mode="${i}" data-m="${x.m}" aria-pressed="${x.m===o.m}"${RO()&&x.m!==o.m?' disabled':''} aria-label="${MODES[x.m][0]}, ${dtxt(x.min)}"><svg aria-hidden="true"><use href="#${MODES[x.m][1]}"/></svg>${dtxt(x.min)}${x.v||x.bit?' · '+eur((x.v||0)+(x.bit?BIT:0)):''}</button>`).join('')}</span><a class="lk" href="${legUrl(a,b,o.m)}" target="_blank" rel="noopener">Route</a>${o.note?`<small>${o.note}</small>`:''}${(()=>{const w=RO()?[]:onWay(stage,i,o.m);return w.length?`<div class="onw"><span>On the way</span>${w.map(x=>`<button data-onw="${i}" data-id="${x.id}" style="--cc:${CATS[x.p.cat][1]}" aria-label="Add ${esc(x.p.n)} on the way, about ${x.min} min extra"><svg aria-hidden="true"><use href="#${CATS[x.p.cat][2]}"/></svg><span class="onn">${esc(x.p.n)}</span><small>+${x.min} min</small></button>`).join('')}</div>`:''})()}</li>`}
+const waitHTML=rw=>`<li class="wt"><span>${dtxt(rw.min)} spare before ${hm(rw.t1)}</span>${rw.min>=20&&!RO()?`<button class="lk" data-fill="${rw.i}">Find something nearby</button>`:''}</li>`;
+function dayBody(){const S=STAGES.find(s=>s.id===stage),C=stCity(stage),pt=prayers(2027,1,S.d,...CLL[C]),P=dayPlan(stage),r=romeNow(),today=r.y===2027&&r.m===1&&r.d===S.d,now=SIM!=null?SIM:today?r.min:null;
+let h=gbar()+(RO()?'':`<div class="seg" role="group" aria-label="View"><button data-view="plan" aria-pressed="${view==='plan'}">Our day</button><button data-view="explore" aria-pressed="${view==='explore'}">Add places</button></div>`);
+if(view==='explore')return h+addBody();
+h+=`<div class="info"><div><small>Sunset</small><b>${hm(pt.Maghrib)}</b></div><div><small>Typical January day</small><b>${WX[C]}</b></div><div><small>This day, each</small><b>${eur(P.cost)} · ${gbp(P.cost)}</b></div></div>`;
+h+=`<div class="prow${SET.pc?' col':''}"><button class="pmoon" data-pcol aria-expanded="${!SET.pc}" aria-label="${SET.pc?'Show':'Hide'} prayer times" title="${SET.pc?'Show':'Hide'} prayer times"><svg aria-hidden="true"><use href="#i-prayer"/></svg></button><button class="pray" data-pray aria-label="Prayer times and mosques">${['Fajr','Dhuhr','Asr','Maghrib','Isha'].map(k=>`<span><small>${k}</small><b>${hm(pt[k])}</b></span>`).join('')}</button></div>`;
+h+=`<div class="dsum"><span><b>${hm(P.start)} to ${hm(P.end)}</b></span><span>${P.walkKm.toFixed(1)} km on foot</span><span>${P.rides} metro or bus${P.taxiN?', '+P.taxiN+' taxi':''}</span>${P.free>=20?`<span>${dtxt(P.free)} spare</span>`:''}</div>`;
+if(P.warn.length)h+=`<div class="wbar" role="status">${P.warn.map(w=>`<p>${esc(w.txt)}</p>`).join('')}</div>`;
+if(!RM())h+=`<button class="btn play" id="pday">${PDAY?'Stop playing':PLAYI+'Play the day'}</button>`;
+h+=`<p class="note hint">The times work themselves out. Pick how you get between stops, stay longer or shorter, set a time on a stop, or move things round. Tap the map to add a place.</p>`;
+h+=`<ol class="tlv">${P.rows.map(rw=>rw.type==='stop'?stopHTML(rw,now):rw.type==='leg'?legHTML(rw):waitHTML(rw)).join('')}</ol>`;
+h+=`${RO()?'':'<button class="btn ghost addb" data-view="explore">+ Add places</button>'}<div class="daytot"><span>Day total each</span><span>${eur(P.cost)} · ${gbp(P.cost)}</span></div>`;
+if(stage==='fri')h+=`<p class="note" style="margin-top:8px">The day total includes ${eur(carCost())} each for ${SET.inc?'the Sixt hire, ':''}fuel, tolls and parking (an estimate). The car goes back to Sixt on Saturday at 08:00.</p>`;
+return h}
+function addBody(){const S=STAGES.find(s=>s.id===stage),C=stCity(stage),L=DAY[stage],wd=S.wd,inDay=new Set(L.map(e=>e.id)),stops=L.filter(e=>cityOf(POIS[e.id])===C).map(e=>POIS[e.id]),ref=INS!=null&&L[INS-1]?POIS[L[INS-1].id]:null,nm=q=>q.cat==='home'?'the Airbnb':q.n;
+let h=`<div class="chips" role="group" aria-label="Show only">${[['all','All'],...FCATS.map(k=>[k,CATS[k][0]])].map(([k,l])=>`<button data-addf="${k}" aria-pressed="${ADDF===k}"${k!=='all'?` style="--cc:${CATS[k][1]}"`:''}>${k!=='all'?`<svg aria-hidden="true"><use href="#${CATS[k][2]}"/></svg>`:''}${l}</button>`).join('')}</div>`;
+h+=ref?`<p class="insn">Closest to ${esc(nm(ref))} first, to fill your spare time there. <button class="lk" data-insx>Show everything</button></p>`:`<p class="note">Closest to your ${S.lab} stops first. Adding a place slots it in where it fits best, and you can move it after.</p>`;
+const near=p=>{if(ref)return[km(ref.ll,p.ll),ref];let b=null,d=1e9;stops.forEach(q=>{const x=km(q.ll,p.ll);if(x<d){d=x;b=q}});return[d,b]};
+const list=Object.entries(POIS).filter(([id,p])=>!['home','cia','brin','sixt','termini'].includes(id)&&cityOf(p)===C&&(ADDF==='all'||p.cat===ADDF)).map(([id,p])=>[id,p,near(p)]).sort((a,b)=>(b[0]===focusId)-(a[0]===focusId)||inDay.has(a[0])-inDay.has(b[0])||a[2][0]-b[2][0]);
+if(!list.length)h+=`<p class="note">Nothing of that type in ${CNAME[C]} on this list yet.</p>`;
+list.forEach(([id,p,[d,q]])=>{const pv=price(p,720),hs=hoursTxt(p,wd),wm=Math.round(d*1.3/4.6*60),shut=hs==='Closed that day',rm=L.some(e=>e.id===id&&!e.fx);
+h+=`<div class="pc${focusId===id?' flash':''}" data-id="${id}">${phFig(id)}<h3><span>${p.n}</span><span class="pr">${pv?eur(pv):'Free'}</span></h3><div class="meta" style="padding:4px 0"><span>${CATS[p.cat][0]}</span>${p.hal?`<span class="tg ${HAL[p.hal][1]}">${HAL[p.hal][0]}</span>`:''}${(p.tags||[]).map(t=>`<span class="tg">${t}</span>`).join('')}${shut?`<span class="wn">Closed on ${S.lab}</span>`:''}${q?`<span>${wm<=30?wm+' min walk':d.toFixed(1)+' km'} from ${esc(nm(q))}</span>`:''}${p.du?`<span>About ${dtxt(p.du)}</span>`:''}</div><p>${p.d}</p>${p.tip?`<p><b>Tip:</b> ${p.tip}</p>`:''}${hs&&!shut?`<p class="note">${S.lab}: ${hs}</p>`:''}<div class="row">${inDay.has(id)?`<span class="okc">In your day</span>${rm?`<button class="btn ghost" data-unadd="${id}">Remove</button>`:''}`:RO()?'':`<button class="btn" data-add="${id}">Add to ${S.lab}</button>`}<a class="lk" href="${placeUrl(p)}" target="_blank" rel="noopener">Google Maps</a></div></div>`});return h}
+function renderLayers(){const b=$('lbar');if(!DEF[stage]||view==='explore'){b.hidden=true;return}b.hidden=false;b.innerHTML=`<button data-layer="way" aria-pressed="${LAYERS.includes('way')}" style="--cc:#c98a00"><svg aria-hidden="true"><use href="#i-photo"/></svg>On the way</button>`+FCATS.map(k=>`<button data-layer="${k}" aria-pressed="${LAYERS.includes(k)}" style="--cc:${CATS[k][1]}"><svg aria-hidden="true"><use href="#${CATS[k][2]}"/></svg>${CATS[k][0]}</button>`).join('')}
+function snap(){UNDO={st:stage,d:DAY[stage].map(e=>Object.assign({},e))}}
+/* new stops go where they add the least extra distance, never into a fixed slot like the airport arrival or the Sixt pickup */
+function addStop(id){const L=DAY[stage],p=POIS[id],C=cityOf(p);snap();let at=INS!=null&&INS>=1&&INS<=L.length?INS:null;
+if(at==null){let bc=1e9;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],pa=POIS[a.id],pb=POIS[b.id];if(cityOf(pa)!==C||cityOf(pb)!==C||a.id==='cia'||(a.fx&&b.fx&&b.at))continue;const c=km(pa.ll,p.ll)+km(p.ll,pb.ll)-km(pa.ll,pb.ll);if(c<=bc){bc=c;at=i}}if(at==null)at=L.length-1}
+L.splice(at,0,{id});INS=null;save();const P=dayPlan(stage),rw=P.rows.find(r=>r.type==='stop'&&r.i===at);toast(`${p.n} added at ${hm(rw.t0)}. The day now ends at ${hm(P.end)}.${P.warn.length?' Check the warnings.':''}`,1);refresh()}
+function rmStop(i){const L=DAY[stage],e=L[i];if(!e||e.fx)return;snap();L.splice(i,1);save();toast(POIS[e.id].n+' removed',1);refresh()}
+function mvStop(i,d){const L=DAY[stage],j=i+d;if(!L[j]||L[i].fx||L[j].fx||cityOf(POIS[L[i].id])!==cityOf(POIS[L[j].id]))return;[L[i],L[j]]=[L[j],L[i]];save();refresh();const b=$('pb').querySelector(`[data-mv="${j}"][data-d="${d}"]`)||$('pb').querySelector(`[data-mv="${j}"]`);if(b)(b.disabled?$('pb').querySelector(`[data-mv="${j}"][data-d="${-d}"]`)||b:b).focus()}
+function doUndo(){if(!UNDO)return;if(UNDO.all){MYDAY=UNDO.all;if(PM==='mine')DAY=MYDAY}else MYDAY[UNDO.st]=UNDO.d;UNDO=null;save();$('toast').hidden=true;refresh();toast('Undone')}
+const BKID={bk1:['colosseum'],bk2:['vatmus'],bk6:['sansevero'],bk3:['nonnabetta'],bk7:['pignatelli'],bk8:['seu'],bk11:['termini'],bk9:['napmosque'],bk5:['sebastiano','callisto','catacombsg'],bk4:['olimpico']};
+const BKX={derbelli:['Table at Osteria der Belli','Seven people; book ahead.'],gensola:['Table at Osteria La Gensola','Seven people; book ahead.'],margutta:['Table at Il Margutta','Seven people; book ahead.'],enzo:['Da Enzo al 29','No bookings: get there before it opens and queue.'],galborghese:['Galleria Borghese for seven','Booking is compulsory and slots sell out.'],domus:['Domus Romane slot for seven','Timed entry; book on the official site.'],capitoline:['Capitoline Museums','Book online to skip the ticket queue.'],gladiator:['Gladiator school for seven','Book online; prices vary a lot between sites.'],escapecampo:['Escape room, Campo de’ Fiori','Book a slot; seven may need two rooms.'],escaperesolute:['Escape room, San Lorenzo','Book a slot; seven may need two rooms.'],escapenapoli:['Escape room, Naples','Book a slot; seven may need two rooms.'],borbonica:['Galleria Borbonica tour','Tours run at set times; book ahead.'],sotterranea:['Napoli Sotterranea tour','Tours run at set times; book ahead.'],vesuvius:['Vesuvius crater tickets','Online only, for a set time slot.'],pompeii:['Pompeii tickets','Book online for the day.']};
+function checkGroups(){const inP=new Set(Object.values(DAY).flat().map(e=>e.id));return CHECK.map(([g,its],gi)=>{const L=its.filter(it=>!BKID[it[0]]||BKID[it[0]].some(id=>inP.has(id)));if(gi===0)Object.entries(BKX).forEach(([id,[t,x]])=>{if(inP.has(id))L.push(['bx-'+id,t,x,POIS[id].url||''])});return[g,L]}).filter(g=>g[1].length)}
+function preBody(){const CG=checkGroups(),items=CG.flatMap(g=>g[1]),done=items.filter(i=>CK[i[0]]).length,d=Math.max(0,DEP-Date.now());
+let h=`<div class="status"><small class="note">Take-off from Stansted, Thu 21 Jan, 06:20 UK time</small><div class="big">${Math.floor(d/864e5)}<span style="font-size:18px;font-weight:500"> days </span>${Math.floor(d/36e5)%24}<span style="font-size:18px;font-weight:500"> h</span></div></div><b>${done} of ${items.length} done</b><small class="note" style="display:block">Bookings only show for places that are in ${PM==='mine'?'your':'the group'} days.</small><div class="prog"><i style="width:${done/items.length*100}%"></i></div>`;
+CG.forEach(([g,its])=>{h+=`<h2 class="g">${g}</h2>`;its.forEach(([k,t,s,u])=>h+=`<label class="ck${CK[k]?' done':''}"><input type="checkbox" data-ck="${k}"${CK[k]?' checked':''}><span><b>${t}</b><small>${s}${u?` <a href="${u}" target="_blank" rel="noopener">Open</a>`:''}</small></span></label>`)});return h}
+function driveBody(out){const g='https://www.google.com/maps/dir/?api=1&'+(out?'destination=London+Stansted+Airport':'origin=London+Stansted+Airport&destination='+UKHOME.join(','))+'&travelmode=driving',uber=SET.uk.startsWith('uber'),drv=SET.uk==='drive',mc=SET.uk==='mini8';
+const pk=out?pkTimes():null;
+const rows=out?[...(pk?[[hm(pk.start),'The car leaves North London',`Pick-up run of ${PKD.km} km: about ${PKD.min} min of driving at night, plus three minutes at each stop.`],...PKD.stops.slice(0,-1).map((x,i)=>[hm(pk.stops[i].t),'Pick up at '+x.n,i===0?'Text the group when you set off so people are outside and ready.':'']),[hm(pk.end),'Back in North London','Park the car there till Sunday, load the bags and wait for the ride to Stansted.']]:[['03:00','Wake up, grab bags','UK time. Passports, phones, chargers.']]),['03:30',uber?'The Ubers pick you up':mc?'The minicab picks you up':drv?'Leave':'Your lift picks you up','A406 North Circular east, then the M11 north to junction 8.'],['04:15',drv?'Park at Stansted':'Drop-off at the terminal',drv?'Pre-booked car park and its shuttle bus.':'The drop-off zone right outside the terminal charges a fee per car.'],['04:30','At the terminal','Straight to security: the free bag goes under the seat.']]
+:[['21:45','Land at Stansted','UK time.'],['22:15','UK passport control','e-gates for UK passports.'],['22:30',uber?'Order the Ubers':mc?'Meet the minicab':drv?'Back to the car':'Meet your lift',mc?'Book the pick-up ahead with your flight number; the driver tracks the landing time.':uber?'Book once you’re through passport control and follow the signs for the pick-up area. Late on a Sunday the wait can be longer.':drv?'Shuttle bus to the car park.':'At the pick-up area.'],['23:30','Home','About 45 minutes down the M11 and along the A406.']];
+return`<div class="status"><div class="drv-h"><svg class="ic" aria-hidden="true"><use href="#i-car"/></svg><span class="big">46<small> min</small></span><span class="dm">35.2 mi<br>via A406 and M11</span></div><p class="note" style="margin:8px 0 0">Google Maps estimate in daytime traffic; ${out?'at 03:30':'late on a Sunday'} it is usually quicker.</p></div>
+<h2 class="g">How you get there and back</h2><div class="ukopt" role="radiogroup" aria-label="Getting to and from Stansted">${Object.entries(UK).map(([k,v])=>`<label><input type="radio" name="uk" data-uk="${k}"${SET.uk===k?' checked':''}><span><b>${v[0]}</b><small>${v[2]}</small></span><b class="pr">£${Math.round(ukPP(k))}</b></label>`).join('')}</div><p class="note">Each, there and back. ${SET.inc?`Counted in your £${CAP}.`:`Not counted in your £${CAP}; change that in the money tracker.`} The Uber figures are Uber’s own historical averages, not a quote. <a href="${UBER}" target="_blank" rel="noopener">Uber at Stansted</a></p>
+<div class="tl">${rows.map(r=>`<div class="tt">${r[0]}</div><p><b>${r[1]}</b><br><small>${r[2]}</small></p>`).join('')}</div><p><a class="lk" href="${g}" target="_blank" rel="noopener">Open the route in Google Maps</a></p>`}
+function flightBody(out){const now=Date.now(),[a,b]=out?[DEP,ARR]:[RDEP,RARR],f=now<a?0:now>b?1:(now-a)/(b-a);
+const seg=`<div class="seg" role="group" aria-label="Part of the journey">${(out?[['drive','To Stansted'],['fly','Flight to Rome']]:[['fly','Flight to Stansted'],['drive','Home from Stansted']]).map(([k,l])=>`<button data-leg="${k}" aria-pressed="${leg===k}">${l}</button>`).join('')}</div>`;
+const pb=RM()?'':`<button class="btn play" id="play">${PLAYING?'Stop the journey':'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play the journey'}</button>`;
+if(leg==='drive')return seg+pb+driveBody(out);
+const st=now<a?'Scheduled: departs in '+Math.ceil((a-now)/864e5)+' days':now>b?'Landed':'In the air, '+Math.round(f*100)+'% of the way';
+let h=seg+pb+`<div class="status"><b>${st}</b><div class="note">Ryanair, direct, ${out?'2h 25':'2h 40'}. The UK is one hour behind Rome. The plane on the map moves live during the flight.</div><div class="bar"><i style="width:${f*100}%"></i></div></div>`;
+const rows=out?[['04:30','At Stansted','Security; the free bag goes under the seat.'],['05:50','Gate closes','Ryanair closes boarding gates 30 minutes before departure.'],['06:20','Take off','UK time'],['09:45','Land at Ciampino','Rome time. Phones jump forward an hour.'],['10:00','Passport control','EU Entry/Exit System: first-timers register fingerprints and a photo.'],['10:30','Bus to Termini','Terravision or SIT bus from outside arrivals: about 40 minutes and €6 to €7 each. Or two taxis.'],['11:15','Leave the bags at Termini','The Airbnb opens at 15:00, so the bags go into left luggage while you see the Colosseum.']]
+:[['17:00','Head for Ciampino','Metro A to Anagnina, then the airport bus, or two taxis. You have your bags from the checkout.'],['18:00','Check in, security, EES exit check','Rome time.'],['20:05','Take off','Rome time.'],['21:45','Land at Stansted','UK time.']];
+h+=`<div class="tl">${rows.map(r=>`<div class="tt">${r[0]}</div><p><b>${r[1]}</b><br><small>${r[2]}</small></p>`).join('')}</div>`;
+if(!out){h+='<h2 class="g">Before you leave</h2>';HOMECK.forEach(([k,t,s])=>h+=`<label class="ck${CK[k]?' done':''}"><input type="checkbox" data-ck="${k}"${CK[k]?' checked':''}><span><b>${t}</b><small>${s}</small></span></label>`)}
+return h}
+function renderPanel(keep){const pb=$('pb'),y=pb.scrollTop;head();pb.innerHTML=DEF[stage]?dayBody():stage==='pre'?preBody():flightBody(stage==='out');pb.scrollTop=keep?y:0;renderLayers()}
+function slideIn(dir){if(RM())return;const ez='cubic-bezier(.2,.8,.2,1)',f0=dir?`translateX(${dir*34}px)`:'translateY(10px)';if(dir)$('ph').animate([{opacity:0,transform:`translateX(${dir*20}px)`},{opacity:1,transform:'none'}],{duration:380,easing:ez});[...$('pb').children].slice(0,12).forEach((c,i)=>c.animate([{opacity:0,transform:f0},{opacity:1,transform:'none'}],{duration:440,easing:ez,delay:30+i*32,fill:'backwards'}))}
+function stopPlay(silent){if(!PLAYING&&playF==null&&carF==null&&pkF==null&&!PDAY)return;PLAY++;PLAYING=false;PDIR=null;PDAY=null;playF=null;carF=null;pkF=null;WALK=null;SIM=null;setClock(null);ovm.selectAll('.mk').classed('hl',false);if(!silent){renderPanel(true);place();if(!$('pop').hidden&&popMode==='pray')renderPray()}}
+/* Play the journey: car along the drive, plane along the arc, then (outbound) dive into Thursday in Rome */
+async function play(){if(PLAYING){stopPlay();return}if(!LD)return;const tok=++PLAY,ok=()=>tok===PLAY,wait=ms=>new Promise(r=>setTimeout(r,ms)),out=stage==='out';PLAYING=true;
+const run=(ms,fn)=>new Promise(r=>{const t0=performance.now();(function s(){if(!ok())return r();const q=Math.min(1,(performance.now()-t0)/ms);fn(d3.easeCubicInOut(q));place();if(q<1)requestAnimationFrame(s);else r()})()});
+const go=async l=>{const d=leg!==l;leg=l;renderPanel(true);if(d)slideIn(0);fitStage(-1);await wait(FLY+250);return ok()};
+const clk=(t,sub)=>{SIM=t;setClock({t,lab:'Journey',sub})};
+const pickup=async()=>{if(!PKD)return ok();if(!await go('drive'))return false;if(!PK)return ok();const tt=pkTimes(),n=PKD.stops.length,tot=PKC[PKC.length-1],fs=PKD.stops.map((x,i)=>{if(i===n-1)return 1;let bi=0,bd=1e9;PK.forEach((p,j)=>{const d=km(p,x.ll);if(d<bd){bd=d;bi=j}});return PKC[bi]/tot});let fr=0,t=tt.start;
+for(let i=0;i<n;i++){const f0=fr,f1=Math.max(f0,fs[i]),t0=t,t1=tt.stops[i].t;await run(Math.max(500,PKD.stops[i].min*85),q=>{pkF=f0+(f1-f0)*q;clk(t0+(t1-t0)*q,'UK time · pick-up run')});if(!ok())return false;fr=f1;t=t1;if(i<n-1){ovm.selectAll('.pks').classed('hl',function(){return +this.dataset.pk===i});await wait(380);if(!ok())return false;t+=3}}ovm.selectAll('.pks').classed('hl',false);pkF=null;return ok()};
+const drive=async rev=>{if(!await go('drive'))return false;await run(3000,f=>{carF=rev?1-f:f;if(rev)clk(1305+45*f,'UK time · home from Stansted');else clk(210+45*f,'UK time · to Stansted')});return ok()};
+const fly=async()=>{if(!await go('fly'))return false;carF=null;await run(3400,f=>{playF=f;if(out)clk(440+145*f,'Rome time · in the air');else clk(1145+160*f,'UK time · in the air')});return ok()};
+if(out){if(!await pickup()||!await drive(false)||!await fly())return;await wait(350);if(!ok())return;PLAYING=false;playF=null;SIM=null;setClock(null);setStage('thu')}
+else{if(!await fly())return;playF=1;if(!await drive(true))return;await wait(700);if(ok())stopPlay()}}
+function carRun(ms,a,b,cb){return new Promise(res=>{const tok=PLAY,t0=performance.now();carF=a;place();(function s(){if(tok!==PLAY)return res(false);const q=Math.min(1,(performance.now()-t0)/ms);carF=a+(b-a)*d3.easeCubicInOut(q);if(cb)cb(q);place();if(q<1)requestAnimationFrame(s);else res(true)})()})}
+/* Play the drive: frame the whole A1, run the car, then come back to the city */
+async function playDrive(dir){if(!DRV||!A1)return;const tok=++PLAY,ok=()=>tok===PLAY,wait=ms=>new Promise(r=>setTimeout(r,ms));PLAYING=true;PDIR=dir;renderPanel(true);
+fit([DRVA,...DRV,DRVB].map(projE),1600);await wait(FLY+150);if(!ok())return;const back=dir==='back';if(!await carRun(3600,back?1:0,back?0:1))return;await wait(400);if(!ok())return;
+PLAYING=false;PDIR=null;carF=null;renderPanel(true);fitStage(-1)}
+/* Play the day: a walker (or train, taxi, car) runs each leg while the clock and the spend tick along */
+async function playDay(){if(PLAYING){stopPlay();return}if(!RD||!DEF[stage])return;const st=stage,S=STAGES.find(s=>s.id===st),tok=++PLAY,ok=()=>tok===PLAY&&stage===st,wait=ms=>new Promise(r=>setTimeout(r,ms));
+if(view!=='plan'){view='plan';INS=null;buildMarkers(false)}PLAYING=true;PDAY=st;renderPanel(true);const P=dayPlan(st),L=DAY[st];
+let spent=P.cost-P.rows.reduce((a,r)=>a+(r.type==='stop'?r.v:r.type==='leg'?r.c:0),0);
+const tick=t=>{SIM=t;setClock({t,lab:S.lab,v:spent})};
+const run=(ms,fn)=>new Promise(r=>{const t0=performance.now();(function s(){if(!ok())return r(false);const q=Math.min(1,(performance.now()-t0)/ms);fn(q);place();if(q<1)requestAnimationFrame(s);else r(true)})()});
+const hi=i=>{const id=L[i].id;$('pb').querySelectorAll('.sp.play').forEach(x=>x.classList.remove('play'));const el=$('pb').querySelector(`.sp[data-i="${i}"]`);if(el){el.classList.add('play');el.scrollIntoView({block:'nearest',behavior:'smooth'})}ovm.selectAll('.mk').classed('hl',function(){return this.dataset.id===id});place()};
+/* keep the action on screen: refit when a stop is off-screen or a leg is too small to see */
+const vis=async(pts,leg)=>{const p=pad(),s=pts.map(q=>[T.applyX(q[0]),T.applyY(q[1])]),off=s.some(([x,y])=>x<p.l||x>innerWidth-p.r||y<p.t||y>innerHeight-p.b),tiny=leg&&Math.hypot(s[0][0]-s[1][0],s[0][1]-s[1][1])<28;if(off||tiny){fit(pts,900);await wait(FLY+60)}return ok()};
+tick(P.start);fitStage(-1);await wait(FLY+200);if(!ok())return;
+for(const rw of P.rows){if(!ok())return;
+if(rw.type==='stop'){spent+=rw.v;hi(rw.i);if(!await vis([pj(rw.p.ll)]))return;if(!await run(Math.min(1100,350+rw.du*5),x=>tick(rw.t0+(rw.t1-rw.t0)*x)))return}
+else if(rw.type==='wait'){if(!await run(450,x=>tick(rw.t0+rw.min*x)))return}
+else{spent+=rw.c;const span=x=>tick(rw.t0+(rw.t1-rw.t0)*x);
+if(rw.o.x&&DRV){WALK=null;fit([DRVA,...DRV,DRVB].map(projE),1400);await wait(FLY+100);if(!ok())return;const back=cityOf(POIS[L[rw.i-1].id])==='nap';if(!await carRun(3400,back?1:0,back?0:1,span))return;carF=null;place()}
+else{const l=LEGS.find(x=>x.i===rw.i);if(!l){if(!await run(300,span))return;continue}if(!await vis([l.pa,l.pb],1))return;const W={pe:l.pa,ic:MODES[rw.o.m][1]};WALK=W;if(!await run(Math.max(700,Math.min(2600,rw.o.min*55)),x=>{W.pe=bez(l,d3.easeCubicInOut(x));WALK=W;span(x)}))return;WALK=null}}}
+await wait(1000);if(ok()){stopPlay();toast(S.lab+' ends at '+hm(P.end)+', '+eur(P.cost)+' each')}}
+function setStage(st,fromHash){if(!STAGES.some(s=>s.id===st))st='thu';stopPlay(true);const oi=STAGES.findIndex(s=>s.id===stage),ni=STAGES.findIndex(s=>s.id===st),anim=!!T;stage=st;focusId=null;view='plan';INS=null;leg=st==='home'?'fly':'drive';const S=STAGES.find(s=>s.id===st);mode=S.map;
+renderTabs();renderPanel();if(!$('pop').hidden&&popMode==='pray')renderPray();if(anim)slideIn(Math.sign(ni-oi));if(RD){fitStage(T&&T.k?-1:0);buildMarkers(anim);if(anim&&DRV&&st==='fri'&&!RM()){PLAY++;carRun(Math.max(900,FLY),0,1).then(d=>{if(d)setTimeout(()=>{if(carF===1&&!PLAYING){carF=null;place()}},450)})}}if(!fromHash&&location.hash!=='#'+st){try{history.replaceState(null,'','#'+st)}catch(e){}}}
+function refresh(){if(PDAY)stopPlay(true);renderPanel(true);if(RD)buildMarkers(false);renderCost();if(!$('pop').hidden&&popMode==='pray')renderPray()}
+/* ---------- events ---------- */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)setStage(b.dataset.st)});
+$('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=STAGES.findIndex(s=>s.id===stage),n=STAGES[(i+(e.key==='ArrowRight'?1:STAGES.length-1))%STAGES.length];setStage(n.id);$('tab-'+n.id).focus()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==stage)setStage(h,true)});
+function goView(v){stopPlay(true);view=v;focusId=null;if(v==='plan')INS=null;renderPanel();slideIn(0);buildMarkers(false);fitStage(700)}
+$('pb').addEventListener('change',e=>{const t=e.target;if(t.dataset.ck){CK[t.dataset.ck]=t.checked;save();renderPanel(true);return}
+if(t.dataset.uk){SET.uk=t.dataset.uk;save();renderCost();renderPanel(true);return}
+if(t.dataset.at!=null&&!RO()){const i=+t.dataset.at,E=DAY[stage][i];if(!E)return;if(t.value)E.at=t.value;else if(!E.fx)delete E.at;else return;save();refresh()}});
+$('pb').addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+if(RO()&&q('[data-mode],[data-du],[data-mv],[data-rm],[data-atclr],[data-add],[data-unadd],[data-onw],[data-fill]')){toast('This is a shared plan. Switch to My plan to change things.');return}
+if(b=q('[data-pm]')){if(b.dataset.pm!==PM)setPM(b.dataset.pm);return}
+if(q('[data-gshare]')){shareIdea();return}
+if(q('[data-gopen]')){openPop('group');return}
+if(q('[data-gcopy]')){copyGroup();return}
+if(b=q('[data-gvote]')){vote(b.dataset.gvote);return}
+if(q('#play')){play();return}
+if(q('#pday')){playDay();return}
+if(b=q('[data-drive]')){if(PLAYING)stopPlay();else playDrive(b.dataset.drive);return}
+if(b=q('[data-leg]')){if(b.dataset.leg===leg)return;stopPlay(true);leg=b.dataset.leg;renderPanel(true);slideIn(0);fitStage(-1);return}
+if(b=q('[data-view]')){if(b.dataset.view!==view)goView(b.dataset.view);return}
+if(b=q('[data-addf]')){ADDF=b.dataset.addf;renderPanel(true);buildMarkers(false);return}
+if(b=q('[data-add]')){addStop(b.dataset.add);return}
+if(b=q('[data-unadd]')){const i=DAY[stage].findIndex(x=>x.id===b.dataset.unadd&&!x.fx);if(i>=0)rmStop(i);return}
+if(b=q('[data-mode]')){const E=DAY[stage][+b.dataset.mode];if(E&&E.m!==b.dataset.m){E.m=b.dataset.m;save();refresh();const nb=$('pb').querySelector(`[data-mode="${b.dataset.mode}"][data-m="${b.dataset.m}"]`);if(nb)nb.focus()}return}
+if(b=q('[data-du]')){const i=+b.dataset.du,E=DAY[stage][i],p=POIS[E.id],cur=E.du!=null?E.du:(p.du||30);E.du=Math.max(5,cur+ +b.dataset.d);save();refresh();const nb=$('pb').querySelector(`[data-du="${i}"][data-d="${b.dataset.d}"]`);if(nb&&!nb.disabled)nb.focus();return}
+if(b=q('[data-mv]')){mvStop(+b.dataset.mv,+b.dataset.d);return}
+if(b=q('[data-rm]')){rmStop(+b.dataset.rm);return}
+if(b=q('[data-atclr]')){const E=DAY[stage][+b.dataset.atclr];if(E){delete E.at;save();refresh()}return}
+if(b=q('[data-pcol]')){SET.pc=!SET.pc;save();const r=b.closest('.prow');r.classList.toggle('col',SET.pc);b.setAttribute('aria-expanded',String(!SET.pc));b.setAttribute('aria-label',(SET.pc?'Show':'Hide')+' prayer times');b.title=(SET.pc?'Show':'Hide')+' prayer times';if(!SET.pc&&!RM())r.querySelector('.pray').animate([{opacity:0,transform:'translateX(-12px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});return}
+if(b=q('[data-onw]')){INS=+b.dataset.onw;addStop(b.dataset.id);return}
+if(q('[data-pray]')){popFocus=null;openPop('pray');return}
+if(b=q('[data-fill]')){INS=+b.dataset.fill;ADDF='all';goView('explore');return}
+if(q('[data-insx]')){INS=null;renderPanel(true);return}});
+$('pb').addEventListener('mouseover',e=>{if(PDAY)return;const o=e.target.closest('[data-id]'),id=o?o.dataset.id:null;ovm.selectAll('.mk').classed('hl',function(){return id&&this.dataset.id===id})});
+$('lbar').addEventListener('click',e=>{const b=e.target.closest('[data-layer]');if(!b)return;const k=b.dataset.layer,on=!LAYERS.includes(k);LAYERS=on?[...LAYERS,k]:LAYERS.filter(x=>x!==k);save();b.setAttribute('aria-pressed',String(on));buildMarkers(false);if(k==='prayer'){if(on){popFocus=null;openPop('pray')}else if(!$('pop').hidden&&popMode==='pray')closePop()}});
+function openPoi(id){if(!DEF[stage])return;const p=POIS[id];if(p.cat==='prayer'){popFocus=id;openPop('pray');return}if(innerWidth<=720&&sheet==='min')setSheet('mid');const el=$('pb').querySelector(view==='plan'?`.sp[data-id="${id}"]`:`.pc[data-id="${id}"]`);if(el){el.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});el.classList.add('flash');const d=el.querySelector('details');if(d)d.open=true;setTimeout(()=>el.classList.remove('flash'),1600)}else{stopPlay(true);view='explore';ADDF='all';focusId=id;INS=null;renderPanel();buildMarkers(false)}}
+$('ovm').addEventListener('click',e=>{const m=e.target.closest('.mk[data-id]');if(m&&m.dataset.id!=='home')openPoi(m.dataset.id)});
+$('ovm').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const m=e.target.closest('.mk[data-id]');if(m){e.preventDefault();openPoi(m.dataset.id)}}});
+function showPeek(m){const id=m.dataset.id,p=POIS[id];if(!p||id==='home'){peek.hidden=true;return}const f=PH[id],v=price(p,720);
+peek.innerHTML=`${f?`<img src="${esc(f.f)}" alt="">`:''}<b>${esc(p.n)}</b><span>${p.cat==='prayer'?'Mosque · tap for prayer times':CATS[p.cat][0]+' · '+(v?eur(v)+' each':'Free')}</span>${f?`<small>Photo: ${esc(f.a)} · ${esc(f.l)}</small>`:''}`;
+const r=m.getBoundingClientRect(),cx=Math.max(135,Math.min(innerWidth-135,r.left+r.width/2)),below=r.top<(f?300:120);peek.style.left=cx+'px';peek.style.top=(below?r.bottom+10:r.top-10)+'px';peek.style.transform=below?'translate(-50%,0)':'translate(-50%,-100%)';peek.hidden=false}
+const canHover=matchMedia('(hover:hover) and (pointer:fine)');
+$('ovm').addEventListener('mouseover',e=>{if(!canHover.matches)return;const m=e.target.closest('.mk[data-id]');if(m)showPeek(m)});
+$('ovm').addEventListener('mouseout',e=>{const m=e.target.closest('.mk[data-id]');if(m&&!m.contains(e.relatedTarget))peek.hidden=true});
+$('ovm').addEventListener('focusin',e=>{const m=e.target.closest('.mk[data-id]');if(m)showPeek(m)});
+$('ovm').addEventListener('focusout',()=>{peek.hidden=true});
+$('cost').addEventListener('click',()=>{if(!$('pop').hidden&&popMode==='cost'&&POPTAB!=='time')closePop();else openPop('cost','money')});
+$('clock').addEventListener('click',()=>{if(!$('pop').hidden&&popMode==='cost'&&POPTAB==='time')closePop();else openPop('cost','time')});
+$('pcred').addEventListener('click',()=>{if(!$('pop').hidden&&popMode==='cred')closePop();else openPop('cred')});
+$('toast').addEventListener('click',e=>{if(e.target.id==='undo')doUndo()});
+$('pop').addEventListener('change',e=>{const id=e.target.id;if(id==='rate'){const v=parseFloat(e.target.value);if(v>.5&&v<3){RATE=v;save();renderCost();renderPanel(true)}}
+if(id==='ukopt'&&UK[e.target.value]){SET.uk=e.target.value;save();renderCost();renderPanel(true)}
+if(id==='cars'){SET.cars=+e.target.value===2?2:1;save();renderCost();renderPanel(true)}if(id==='inc'){SET.inc=e.target.checked;save();renderCost();renderPanel(true)}});
+$('pop').addEventListener('click',async e=>{const id=e.target.id,q=s=>e.target.closest(s);let b;
+if(b=q('[data-ptab]')){POPTAB=b.dataset.ptab;openPop('cost');const nb=$('pop').querySelector(`[data-ptab="${POPTAB}"]`);if(nb)nb.focus();return}
+if(b=q('[data-go]')){closePop();setStage(b.dataset.go);return}
+if(b=q('[data-padd]')){if(RO()){toast('Switch to My plan to add places');return}addStop(b.dataset.padd);renderPray();return}
+if(b=q('[data-gshare]')){shareIdea();return}
+if(b=q('[data-glook]')){closePop();setPM('idea',b.dataset.glook);return}
+if(b=q('[data-gvote]')){vote(b.dataset.gvote);return}
+if(b=q('[data-gadopt]')){adopt(b.dataset.gadopt);return}
+if(b=q('[data-pm]')){closePop();setPM(b.dataset.pm);return}
+if(id==='saddr'){BASE=$('addr').value.trim();try{localStorage.setItem('rome-abnb',BASE)}catch(x){}toast(BASE?'Directions now start from your address':'Using the approximate Airbnb pin');renderPanel(true)}
+if(id==='reset'&&RO()){toast('Switch to My plan first');return}
+if(id==='reset'){UNDO={all:JSON.parse(JSON.stringify(DAY))};for(const st in DEF)DAY[st]=cloneDef(st);save();refresh();toast('All four days are back to the suggested plan',1)}
+if(id==='copy'){const{t}=totals();let s='Rome and Naples, 21 to 24 Jan: our plan\n';for(const st in DEF){const S=STAGES.find(x=>x.id===st),P=dayPlan(st);s+='\n'+S.title+'\n';P.rows.forEach(rw=>{if(rw.type==='stop')s+=hm(rw.t0)+'  '+(rw.e.lab||rw.p.n)+'\n';else if(rw.type==='leg'&&rw.o.min>=12)s+='       '+MODES[rw.o.m][0].toLowerCase()+', '+dtxt(rw.o.min)+'\n'})}s+='\nAbout '+eur(t)+' (£'+Math.round(t/RATE)+') each, including getting to Stansted and the Friday car. Flights and the Airbnb are extra.';
+try{await navigator.clipboard.writeText(s);toast('Plan copied: paste it in the group chat')}catch(x){const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='width:100%;height:160px;margin-top:10px;font-size:13px';$('pop').append(ta);ta.select();toast('Copy the text below')}}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;peek.hidden=true;if(PLAYING)stopPlay();if(!$('pop').hidden){const m=popMode,t=POPTAB;closePop();(m==='cred'?$('pcred'):m==='pray'?($('pb').querySelector('[data-pray]')||$('cost')):t==='time'?$('clock'):$('cost')).focus()}});
+$('zin').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.6);$('zout').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.6);$('zfit').onclick=()=>fitStage(600);
+function setSheet(s){sheet=s;document.documentElement.style.setProperty('--sh',s==='min'?'130px':s==='max'?'calc(100% - 120px)':'46%')}
+$('grip').addEventListener('click',()=>setSheet(sheet==='mid'?'max':sheet==='max'?'min':'mid'));
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{place();posInd(false)},120)});if(document.fonts)document.fonts.ready.then(()=>posInd(false));
+setInterval(()=>{const l=$('live');if(l)l.innerHTML=liveChips();if(SIM==null)setClock(null);if(mode==='eu')place()},20000);
+
+/* ---------- boot ---------- */
+function autoStage(){const h=location.hash.slice(1);if(STAGES.some(s=>s.id===h))return h;const now=Date.now(),r=romeNow();if(now<DEP)return 'pre';if(now<ARR)return 'out';if(now>RDEP-3*36e5&&now<RARR)return 'home';if(r.y===2027&&r.m===1&&r.d>=21&&r.d<=24)return['thu','fri','sat','sun'][r.d-21];return 'thu'}
+renderCost();stage=autoStage();renderTabs();renderPanel();setClock(null);initGroup();
+fetch('data/photos.json').then(r=>r.ok?r.json():{}).then(j=>{PH=j||{};renderPanel(true)}).catch(()=>{});
+const lonP=fetch('data/london.json').then(r=>r.ok?r.json():null).catch(()=>null);
+fetch('data/pickup.json').then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(!j||!Array.isArray(j.pts)||!Array.isArray(j.stops))return;PKD=j;if(stage==='out'){renderPanel(true);if(RD&&mode==='eu'){buildMarkers(false);if(leg==='drive')fitStage(600)}}});
+Promise.all([getJSON('data/rome.json','Loading the map of Rome…'),getJSON('data/europe.json','Loading Europe…'),['out','home'].includes(stage)?lonP:null,stage==='fri'?napP():null]).then(([a,b,c])=>{RD=a;EU=b;if(c)LD=c;drawBase();drawLondon();drawNaples();$('loader').remove();setStage(stage,true);napP().then(()=>{if(stage==='fri')buildMarkers(false)});if(!LD)lonP.then(j=>{if(!j)return;LD=j;drawLondon();if(mode==='eu'&&stage!=='pre'){buildMarkers(false);fitStage(600)}})}).catch(()=>{$('loader').textContent='The map could not load. Reload the page to try again.'});
+}
+</script>
+</body>
+</html>
