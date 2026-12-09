@@ -141,7 +141,13 @@ h2.g{font-size:13px;color:var(--mut);font-weight:600;margin:16px 0 2px}
 .toast[hidden]{display:none}
 .brand::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#009246 33.3%,#f4f1ea 33.3% 66.6%,#ce2b37 66.6%)}
 .eul.it{font-size:22px;letter-spacing:.3em;fill:var(--acc);opacity:.85}
-.rlf{pointer-events:none}.rlf.hill{transition:opacity .4s}.z2 .rlf.hill{opacity:.7}.z3 .rlf.hill{opacity:.45}
+.rlf{pointer-events:none}
+.gacc{fill:rgba(26,115,232,.14);stroke:rgba(26,115,232,.35);stroke-width:1}.gdot{fill:#1a73e8;stroke:#fff;stroke-width:3}
+#zloc svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;vertical-align:middle}#zloc[aria-pressed=true]{color:#1a73e8;border-color:#1a73e8}
+.nx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:12px;padding:9px 12px;margin-bottom:10px}
+.nx small{grid-column:1/-1;color:var(--mut);font-size:13px;font-weight:600}.nx b{font-size:17px}.nx span{grid-column:1;color:var(--mut);font-size:13.5px}.nx .lk{grid-column:2;grid-row:2/4;align-self:center}
+.hp h3{margin:16px 0 4px;font-size:16px}.hp .num{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.hp .num b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}.hp .num a{color:inherit;text-decoration:none}.hp .num.col{flex-direction:column;gap:2px}
+.hp .ph2{padding:7px 0;border-top:1px solid var(--line)}.hp .ph2 b{display:block;font-size:15.5px}.hp .ph2 span{color:var(--mut);font-size:14px}.rlf.hill{transition:opacity .4s}.z2 .rlf.hill{opacity:.7}.z3 .rlf.hill{opacity:.45}
 .bld{pointer-events:none}
 .mv .bld,.mv .l-minor,.mv .l-pedestrian,.mv .rlf.hill,.mv #r3s,.mv #r3b,.mv #r3c,.mv #n3s,.mv #n3b,.mv #n3c,.mv .psh,.mv .gls,.mv .st{display:none!important}
 .bs{fill:light-dark(#cbbca3,#1c1f24);stroke:light-dark(#bcab90,#17191d);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -311,7 +317,7 @@ details.dd{padding:2px 0;border-bottom:1px dashed var(--line);font-size:14px}.dd
 <radialGradient id="gl" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient>
 </defs>
 <g id="world"><g id="eus"></g><g id="eux"></g><g id="eu"></g><g id="rome" style="display:none"></g><g id="rbb2" class="bld"></g><g id="rbb1" class="bld"></g><g id="rba2" class="bld"></g><g id="rba1" class="bld"></g><g id="rbt" class="bld"></g><g id="r3s"></g><g id="r3a"></g><g id="r3b"></g><g id="r3c"></g><g id="r3t"></g><g id="nap" style="display:none"></g><g id="nbb2" class="bld"></g><g id="nbb1" class="bld"></g><g id="nba2" class="bld"></g><g id="nba1" class="bld"></g><g id="nbt" class="bld"></g><g id="n3s"></g><g id="n3a"></g><g id="n3b"></g><g id="n3c"></g><g id="n3t"></g></g>
-<g id="ov"><g id="ovr"></g><g id="ovm"></g></g>
+<g id="ov"><g id="ovr"></g><g id="ovm"></g><g id="ovg" style="display:none"><circle class="gacc" r="20"/><circle class="gdot" r="7.5"/></g></g>
 </svg>
 <div class="vig" aria-hidden="true"></div>
 <div class="loader" id="loader">Loading the map of Rome…</div>
@@ -332,7 +338,7 @@ details.dd{padding:2px 0;border-bottom:1px dashed var(--line);font-size:14px}.dd
 </aside>
 
 <div class="pop" id="pop" role="dialog" aria-label="Budget breakdown" hidden></div>
-<div class="zm"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit this stage" style="font-size:15px">⤢</button></div>
+<div class="zm"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit this stage" style="font-size:15px">⤢</button><button id="zloc" aria-label="Show where I am" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v3.2M12 18.3v3.2M2.5 12h3.2M18.3 12h3.2" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="7" fill="none" stroke-width="2"/></svg></button><button id="zhelp" aria-label="Help: emergency numbers and Italian phrases" aria-expanded="false" style="font-size:18px">?</button></div>
 <div class="attr">© OpenStreetMap contributors · Terrain: AWS Terrain Tiles · <button id="pcred" aria-expanded="false">Photo credits</button></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -559,6 +565,7 @@ const CHECK=[
 ['mn1','Card with no foreign fees','Contactless works on the metro gates in Rome and Naples.',''],
 ['mn2','Some cash','For coffee bars, the St Peter’s dome, car park barriers and tips.',''],
 ['ap1','Put this trip on your home screen','Open chickenteryaki.github.io/rome-trip in Safari or Chrome, then Share and Add to Home Screen. It opens like an app and the map and plans still work with no signal.',''],
+['mn4','Splitwise group for shared costs','One person sets up a Splitwise group for the seven of you. When one card pays for taxis, tickets or a dinner, log it there and it works out who owes who, so you settle up once at the end.','https://www.splitwise.com/'],
 ['mn3','Roaming or eSIM','Check your plan covers Italy.','']]],
 ['Flight',[
 ['fl1','Ryanair online check-in','Free check-in opens 24 hours before. Save the boarding passes to your phone.','https://www.ryanair.com'],
@@ -704,8 +711,16 @@ h+=`<p class="note">Calculated (Muslim World League, Shafi’i Asr), so allow a 
 h+=`<h2 class="g">Mosques and prayer rooms in ${CNAME[C]}</h2>`+ms.map(([id,p])=>{const d=km(POIS[bs].ll,p.ll),o=pickMode(legOpts({id:bs},{id}));return`<div class="pc${id===popFocus?' flash':''}"><h3><span>${esc(p.n)}</span></h3><p>${p.d}</p><p class="note">${d.toFixed(1)} km from ${C==='nap'?'the car park':'the Airbnb'}, about ${dtxt(o.min)} ${MBY[o.m]}.${p.tip?' '+p.tip:''}</p><div class="row">${inDay.has(id)?'<span class="okc">In your day</span>':`<button class="btn" data-padd="${id}">Add to ${S.lab}</button>`}<a class="lk" href="${placeUrl(p)}" target="_blank" rel="noopener">Google Maps</a></div></div>`}).join('');
 $('pop').innerHTML=h}
 function renderCred(){const ids=Object.keys(PH).filter(id=>POIS[id]);$('pop').innerHTML=`<h2>Photo credits</h2><p class="note">Photos from Wikimedia Commons, resized for this page. Each name links to the original file and each licence to its terms.</p>${ids.length?ids.map(id=>`<div class="dl"><span>${esc(POIS[id]?POIS[id].n:id)}</span><span style="text-align:right">${credit(PH[id])}</span></div>`).join(''):'<p class="note">The photos did not load.</p>'}`}
-function openPop(m,tab){popMode=m;if(tab)POPTAB=tab;const p=$('pop');p.setAttribute('aria-label',m==='cost'?'Trip tracker':m==='pray'?'Prayer times and mosques':m==='group'?'Group plan':'Photo credits');$('cost').setAttribute('aria-expanded',String(m==='cost'&&POPTAB!=='time'));$('clock').setAttribute('aria-expanded',String(m==='cost'&&POPTAB==='time'));$('pcred').setAttribute('aria-expanded',String(m==='cred'));if(m==='cost')renderPop();else if(m==='pray')renderPray();else if(m==='group')renderGroup();else renderCred();p.hidden=false;p.scrollTop=0}
-function closePop(){$('pop').hidden=true;popFocus=null;['cost','clock','pcred'].forEach(i=>$(i).setAttribute('aria-expanded','false'))}
+const PHR=[['Un tavolo per sette, per favore.','A table for seven, please.'],['È cucinato con il vino?','Is it cooked with wine?'],['Senza vino e senza alcol, per favore.','No wine or alcohol in it, please.'],['C’è carne di maiale?','Is there pork in it?'],['È halal?','Is it halal?'],['Mangiamo solo pesce e verdure.','We only eat fish and vegetables.'],['Acqua naturale o frizzante?','Still or sparkling water?'],['Il conto, per favore.','The bill, please.'],['Possiamo pagare separatamente?','Can we pay separately?'],['Dov’è la moschea più vicina?','Where is the nearest mosque?'],['Quanto costa?','How much is it?'],['Scusi, dov’è la fermata della metro?','Excuse me, where’s the metro stop?']];
+function renderHelp(){$('pop').innerHTML=`<div class="hp"><h2>Help and phrases</h2><p class="note">All of this works with no signal once the page has loaded.</p>
+<h3>Emergencies in Italy</h3><div class="num"><span>Police, and any emergency</span><a href="tel:112"><b>112</b></a></div><div class="num"><span>Ambulance</span><a href="tel:118"><b>118</b></a></div><div class="num"><span>Fire</span><a href="tel:115"><b>115</b></a></div>
+<h3>British Embassy Rome</h3><div class="num col"><a href="tel:+390642200001"><b>+39 06 4220 0001</b></a><span>Via XX Settembre 80/a, 00187 Rome. Visits by appointment only. For an emergency, call any time and press 1 for English, then 4.</span></div>
+<p class="note"><a href="https://www.gov.uk/world/organisations/british-embassy-rome" target="_blank" rel="noopener">Embassy page on GOV.UK</a> · <a href="https://www.gov.uk/foreign-travel-advice/italy/help-and-emergencies" target="_blank" rel="noopener">Italy travel advice</a></p>
+<h3>Lost passport</h3><p class="note">Report it to the police and get a copy of the report, then apply online for an <a href="https://www.gov.uk/emergency-travel-document" target="_blank" rel="noopener">emergency travel document</a>. You can’t fly home on a police report alone. Lost a card: freeze it in your banking app straight away.</p>
+<h3>Eating out</h3><p class="note">A cover charge (coperto) of a few euros each is normal on the bill. Tipping isn’t expected; rounding up is plenty.</p>
+${PHR.map(([it,en])=>`<div class="ph2" lang="it"><b>${it}</b><span lang="en">${en}</span></div>`).join('')}</div>`}
+function openPop(m,tab){popMode=m;if(tab)POPTAB=tab;const p=$('pop');p.setAttribute('aria-label',m==='cost'?'Trip tracker':m==='pray'?'Prayer times and mosques':m==='group'?'Group plan':m==='help'?'Help and phrases':'Photo credits');$('cost').setAttribute('aria-expanded',String(m==='cost'&&POPTAB!=='time'));$('clock').setAttribute('aria-expanded',String(m==='cost'&&POPTAB==='time'));$('pcred').setAttribute('aria-expanded',String(m==='cred'));$('zhelp').setAttribute('aria-expanded',String(m==='help'));if(m==='cost')renderPop();else if(m==='pray')renderPray();else if(m==='group')renderGroup();else if(m==='help')renderHelp();else renderCred();p.hidden=false;p.scrollTop=0}
+function closePop(){$('pop').hidden=true;popFocus=null;['cost','clock','pcred','zhelp'].forEach(i=>$(i).setAttribute('aria-expanded','false'))}
 /* ---------- group plan: everyone keeps their own plan; ideas are shared and voted on, and the agreed one syncs to every phone ---------- */
 const TMRE=/^([01]\d|2[0-3]):[0-5]\d$/,WANTG=LS.get('rome27-pm','mine')==='group';
 const defAll=()=>{const o={};for(const st in DEF)o[st]=cloneDef(st);return o},dcopy=x=>JSON.parse(JSON.stringify(x));
@@ -836,7 +851,19 @@ const wk=ovm.append('g').attr('class','walker').style('display','none');wk.appen
 pin3();place();popIn(animate);
 }
 function pin3(){ovm.selectAll('g.mk,g.car,g.plane,g.walker').each(function(){const g=d3.select(this),c=g.select('circle:not(.wr)');if(c.empty())return;const r=+c.attr('r')||10;g.insert('ellipse',':first-child').attr('class','psh').attr('cx',r*.2).attr('cy',r*.78).attr('rx',r*.95).attr('ry',r*.42);g.insert('circle',function(){return c.node().nextSibling}).attr('class','gls').attr('r',Math.max(1,r-1.2))})}
-function place(){if(!T)return;const se=p=>[T.applyX(p[0]),T.applyY(p[1])],sc=ll=>se(pj(ll)),f=p=>p[0].toFixed(1)+' '+p[1].toFixed(1),tr=p=>`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`;
+let GEO=null,GW=null,GWANT=false,GT=0;
+const geoOK=()=>'geolocation' in navigator&&(/github\.io$/.test(location.hostname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+function geoWatch(){GW=navigator.geolocation.watchPosition(q=>{const first=!GEO;GEO={ll:[q.coords.latitude,q.coords.longitude],acc:q.coords.accuracy||50};const n=performance.now();if(first||n-GT>1000){GT=n;place();renderNext()}if(first&&T)fit([projE(GEO.ll)],-1)},e=>{geoOff();toast(e.code===1?'Location is blocked for this site. Allow it in your browser settings to see where you are.':'Couldn’t find your location just now. Try again outside.')},{enableHighAccuracy:true,maximumAge:15000,timeout:25000})}
+function geoOn(){GWANT=true;$('zloc').setAttribute('aria-pressed','true');geoWatch()}
+function geoOff(){GWANT=false;if(GW!=null)navigator.geolocation.clearWatch(GW);GW=null;GEO=null;$('zloc').setAttribute('aria-pressed','false');place();renderNext()}
+document.addEventListener('visibilitychange',()=>{if(!GWANT)return;if(document.hidden){if(GW!=null)navigator.geolocation.clearWatch(GW);GW=null}else if(GW==null)geoWatch()});
+function placeGeo(){const g=document.getElementById('ovg');if(!g)return;if(!GEO||!EU){g.style.display='none';return}const q=projE(GEO.ll),x=T.applyX(q[0]),y=T.applyY(q[1]),ppm=T.k*EU.E/(40075016*Math.cos(GEO.ll[0]*Math.PI/180));g.style.display='';g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);g.firstChild.setAttribute('r',Math.max(9,Math.min(160,GEO.acc*ppm)).toFixed(1))}
+/* next up: on a trip day, the stop you're at or heading to, with how far it is if location is on */
+function renderNext(){const el=$('nextc');if(!el)return;const S=STAGES.find(x=>x.id===stage),r=romeNow(),today=S&&S.d&&r.y===2027&&r.m===1&&r.d===S.d;if(!today||PDAY||view!=='plan'||!DAY[stage]||!DAY[stage].length){el.hidden=true;return}
+const st=dayPlan(stage).rows.filter(x=>x.type==='stop'),now=r.min,nx=st.find(x=>x.t1>now&&!(x.i===0&&x.t1===x.t0));if(!nx){el.hidden=true;return}
+const cur=nx.t0<=now,P=nx.p;let far='';if(GEO){const d=km(GEO.ll,P.ll);far=d<.08?' · You’re here':' · '+(d<1?Math.round(d*1000/10)*10+' m':d.toFixed(1)+' km')+' away'+(d<4?', about '+dtxt(Math.max(1,d*1.3/4.8*60))+' on foot':'')}
+el.hidden=false;el.innerHTML=`<div class="nx"><small>${cur?'Now':'Next up'} · ${hm(nx.t0)}</small><b>${esc(nx.e.lab||P.n)}</b><span>${cur?'Until '+hm(nx.t1):'In '+dtxt(nx.t0-now)}${far}</span><a class="lk" href="https://www.google.com/maps/dir/?api=1&destination=${P.ll[0]},${P.ll[1]}&travelmode=walking" target="_blank" rel="noopener">Directions</a></div>`}
+function place(){if(!T)return;placeGeo();const se=p=>[T.applyX(p[0]),T.applyY(p[1])],sc=ll=>se(pj(ll)),f=p=>p[0].toFixed(1)+' '+p[1].toFixed(1),tr=p=>`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`;
 MK.forEach(m=>{if(m.pcar){if(pkF==null||!PKC){m.g.style('display','none');return}m.g.style('display',null).attr('transform',tr(sc(alongPk(pkF))));return}if(m.car){if(carF==null||!DRVC){m.g.style('display','none');return}m.g.style('display',null).attr('transform',tr(sc(alongDrv(carF))));return}
 if(m.walker){if(!WALK){m.g.style('display','none');return}m.g.style('display',null).attr('transform',tr(se(WALK.pe)));m.g.select('use').attr('href','#'+WALK.ic);return}
 if(m.plane){const fr=playF!=null?playF:flightFrac(),i=Math.min(59,Math.floor(fr*60)),a=sc(ARC[i]),b=sc(ARC[i+1]),t=fr*60-i,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+90;m.g.attr('transform',tr([x,y]));m.g.select('.rot').attr('transform',`rotate(${ang.toFixed(1)})`);return}
@@ -881,7 +908,7 @@ const waitHTML=rw=>`<li class="wt"><span>${dtxt(rw.min)} spare before ${hm(rw.t1
 function dayBody(){const S=STAGES.find(s=>s.id===stage),C=stCity(stage),pt=prayers(2027,1,S.d,...CLL[C]),P=dayPlan(stage),r=romeNow(),today=r.y===2027&&r.m===1&&r.d===S.d,now=SIM!=null?SIM:today?r.min:null;
 let h=gbar()+(RO()?'':`<div class="seg" role="group" aria-label="View"><button data-view="plan" aria-pressed="${view==='plan'}">Our day</button><button data-view="explore" aria-pressed="${view==='explore'}">Add places</button></div>`);
 if(view==='explore')return h+addBody();
-h+=`<div class="info"><div><small>Sunset</small><b>${hm(pt.Maghrib)}</b></div>${(()=>{const S=STAGES.find(x=>x.id===stage),f=FC&&S&&S.d&&FC[C]&&FC[C]['2027-01-'+S.d];return f?`<div><small>Forecast</small><b>${Math.round(f.mn)} to ${Math.round(f.mx)}°C</b><small>${wxWord(f.wc)}${f.pp!=null?' · '+f.pp+'% rain':''}</small></div>`:`<div><small>Typical January day</small><b>${WX[C]}</b></div>`})()}<div><small>This day, each</small><b>${eur(P.cost)} · ${gbp(P.cost)}</b></div></div>`;
+h+=`<div id="nextc" hidden></div><div class="info"><div><small>Sunset</small><b>${hm(pt.Maghrib)}</b></div>${(()=>{const S=STAGES.find(x=>x.id===stage),f=FC&&S&&S.d&&FC[C]&&FC[C]['2027-01-'+S.d];return f?`<div><small>Forecast</small><b>${Math.round(f.mn)} to ${Math.round(f.mx)}°C</b><small>${wxWord(f.wc)}${f.pp!=null?' · '+f.pp+'% rain':''}</small></div>`:`<div><small>Typical January day</small><b>${WX[C]}</b></div>`})()}<div><small>This day, each</small><b>${eur(P.cost)} · ${gbp(P.cost)}</b></div></div>`;
 h+=`<div class="prow${SET.pc?' col':''}"><button class="pmoon" data-pcol aria-expanded="${!SET.pc}" aria-label="${SET.pc?'Show':'Hide'} prayer times" title="${SET.pc?'Show':'Hide'} prayer times"><svg aria-hidden="true"><use href="#i-prayer"/></svg></button><button class="pray" data-pray aria-label="Prayer times and mosques">${['Fajr','Dhuhr','Asr','Maghrib','Isha'].map(k=>`<span><small>${k}</small><b>${hm(pt[k])}</b></span>`).join('')}</button></div>`;
 h+=`<div class="dsum"><span><b>${hm(P.start)} to ${hm(P.end)}</b></span><span>${P.walkKm.toFixed(1)} km on foot</span><span>${P.rides} metro or bus${P.taxiN?', '+P.taxiN+' taxi':''}</span>${P.free>=20?`<span>${dtxt(P.free)} spare</span>`:''}</div>`;
 if(P.warn.length)h+=`<div class="wbar" role="status">${P.warn.map(w=>`<p>${esc(w.txt)}</p>`).join('')}</div>`;
@@ -932,7 +959,7 @@ const rows=out?[['04:30','At Stansted','Security; the free bag goes under the se
 h+=`<div class="tl">${rows.map(r=>`<div class="tt">${r[0]}</div><p><b>${r[1]}</b><br><small>${r[2]}</small></p>`).join('')}</div>`;
 if(!out){h+='<h2 class="g">Before you leave</h2>';HOMECK.forEach(([k,t,s])=>h+=`<label class="ck${CK[k]?' done':''}"><input type="checkbox" data-ck="${k}"${CK[k]?' checked':''}><span><b>${t}</b><small>${s}</small></span></label>`)}
 return h}
-function renderPanel(keep){const pb=$('pb'),y=pb.scrollTop;head();pb.innerHTML=DEF[stage]?dayBody():stage==='pre'?preBody():flightBody(stage==='out');pb.scrollTop=keep?y:0;renderLayers()}
+function renderPanel(keep){const pb=$('pb'),y=pb.scrollTop;head();pb.innerHTML=DEF[stage]?dayBody():stage==='pre'?preBody():flightBody(stage==='out');pb.scrollTop=keep?y:0;renderLayers();renderNext()}
 function slideIn(dir){if(RM())return;const ez='cubic-bezier(.2,.8,.2,1)',f0=dir?`translateX(${dir*34}px)`:'translateY(10px)';if(dir)$('ph').animate([{opacity:0,transform:`translateX(${dir*20}px)`},{opacity:1,transform:'none'}],{duration:380,easing:ez});[...$('pb').children].slice(0,12).forEach((c,i)=>c.animate([{opacity:0,transform:f0},{opacity:1,transform:'none'}],{duration:440,easing:ez,delay:30+i*32,fill:'backwards'}))}
 function stopPlay(silent){if(!PLAYING&&playF==null&&carF==null&&pkF==null&&!PDAY)return;PLAY++;PLAYING=false;PDIR=null;PDAY=null;playF=null;carF=null;pkF=null;WALK=null;SIM=null;setClock(null);ovm.selectAll('.mk').classed('hl',false);if(!silent){renderPanel(true);place();if(!$('pop').hidden&&popMode==='pray')renderPray()}}
 /* Play the journey: car along the drive, plane along the arc, then (outbound) dive into Thursday in Rome */
@@ -1039,11 +1066,11 @@ if(id==='reset'){UNDO={all:JSON.parse(JSON.stringify(DAY))};for(const st in DEF)
 if(id==='copy'){const{t}=totals();let s='Rome and Naples, 21 to 24 Jan: our plan\n';for(const st in DEF){const S=STAGES.find(x=>x.id===st),P=dayPlan(st);s+='\n'+S.title+'\n';P.rows.forEach(rw=>{if(rw.type==='stop')s+=hm(rw.t0)+'  '+(rw.e.lab||rw.p.n)+'\n';else if(rw.type==='leg'&&rw.o.min>=12)s+='       '+MODES[rw.o.m][0].toLowerCase()+', '+dtxt(rw.o.min)+'\n'})}s+='\nAbout '+eur(t)+' (£'+Math.round(t/RATE)+') each, including getting to Stansted and the Friday car. Flights and the Airbnb are extra.';
 try{await navigator.clipboard.writeText(s);toast('Plan copied: paste it in the group chat')}catch(x){const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='width:100%;height:160px;margin-top:10px;font-size:13px';$('pop').append(ta);ta.select();toast('Copy the text below')}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;peek.hidden=true;if(PLAYING)stopPlay();if(!$('pop').hidden){const m=popMode,t=POPTAB;closePop();(m==='cred'?$('pcred'):m==='pray'?($('pb').querySelector('[data-pray]')||$('cost')):t==='time'?$('clock'):$('cost')).focus()}});
-$('zin').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.6);$('zout').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.6);$('zfit').onclick=()=>fitStage(600);
+$('zin').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.6);$('zout').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.6);$('zfit').onclick=()=>fitStage(600);if(geoOK())$('zloc').hidden=false;$('zloc').onclick=()=>{if(GWANT){if(GEO)fit([projE(GEO.ll)],-1);else geoOff()}else geoOn()};$('zloc').ondblclick=()=>geoOff();$('zhelp').onclick=()=>{if(!$('pop').hidden&&popMode==='help')closePop();else openPop('help')};
 function setSheet(s){sheet=s;document.documentElement.style.setProperty('--sh',s==='min'?'130px':s==='max'?'calc(100% - 120px)':'46%')}
 $('grip').addEventListener('click',()=>setSheet(sheet==='mid'?'max':sheet==='max'?'min':'mid'));
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{place();posInd(false)},120)});if(document.fonts)document.fonts.ready.then(()=>posInd(false));
-setInterval(()=>{const l=$('live');if(l)l.innerHTML=liveChips();if(SIM==null)setClock(null);if(mode==='eu')place()},20000);
+setInterval(()=>{const l=$('live');if(l)l.innerHTML=liveChips();if(SIM==null)setClock(null);if(mode==='eu')place();renderNext()},20000);
 
 /* ---------- boot ---------- */
 function autoStage(){const h=location.hash.slice(1);if(STAGES.some(s=>s.id===h))return h;const now=Date.now(),r=romeNow();if(now<DEP)return 'pre';if(now<ARR)return 'out';if(now>RDEP-3*36e5&&now<RARR)return 'home';if(r.y===2027&&r.m===1&&r.d>=21&&r.d<=24)return['thu','fri','sat','sun'][r.d-21];return 'thu'}
