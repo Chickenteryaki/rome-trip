@@ -177,8 +177,8 @@ h2.g{font-size:13px;color:var(--mut);font-weight:600;margin:16px 0 2px}
 .mk .ml{display:none}
 .mk.on .ml,.mk.hl .ml,.z2 .mk.alt .ml,.z2 .mk.lay .ml{display:inline}
 .mk.dim{opacity:.35}
-#map:not(.z2) .mk.lay:not(.way):not(.hl)>*{scale:.68}
-#map:not(.z2) .mk.lay:not(.way):not(.hl){opacity:.88}
+#map:not(.z2) .mk.lay:not(.way):not(.hl)>*,#map:not(.z2) .mk.alt:not(.hl)>*{scale:.68}
+#map:not(.z2) .mk.lay:not(.way):not(.hl),#map:not(.z2) .mk.alt:not(.hl){opacity:.88}
 .mk.hl circle.c{stroke-width:4}
 .st{display:none;pointer-events:none}.z2 .st{display:inline}
 .st circle{fill:var(--ground);stroke:var(--ink);stroke-width:1.5}
@@ -978,7 +978,7 @@ function cam3(k){lazy(k);const hE=RM()?3:Math.max(4,Math.min(8,4+Math.log2(1+k))
 X3.forEach(o=>{const par=(o.b==='E'?gE:o.b==='R'?gR:gN).node().style,dp=par.display;const off=dp==='none'||k<o.mz;o.g.style('display',off?'none':null).style('opacity',par.opacity||null);if(off)return;
 let x,y,s,h;if(o.b==='E'){x=T.x;y=T.y;s=k;h=o.g.attr('id')==='eus'?hE*2.2:hE}else if(o.b==='R'){if(!RD)return;x=T.x+k*cR[0];y=T.y+k*cR[1];s=k*rR;h=Math.min(22*o.m/32,o.m*s*pm(RD.S,41.9))}else{if(!NP||!cN)return;x=T.x+k*cN[0];y=T.y+k*cN[1];s=k*rN;h=Math.min(22*o.m/32,o.m*s*pm(NP.S,40.85))}
 o.g.attr('transform',`translate(${(x+o.fx*h).toFixed(1)},${(y+o.fy*h).toFixed(1)}) scale(${s})`)})}
-svg.call(zoom).on('dblclick.zoom',null);zoom.on('start.play',e=>{if(e.sourceEvent&&PLAYING)stopPlay()});let MVT=null;zoom.on('start.mv',()=>{clearTimeout(MVT);if(!PLAYING)$('map').classList.add('mv')}).on('end.mv',()=>{clearTimeout(MVT);MVT=setTimeout(()=>{const m=$('map');if(m.classList.contains('mv')){m.classList.remove('mv');place()}},160)});
+svg.call(zoom).on('dblclick.zoom',null);zoom.on('start.play',e=>{if(e.sourceEvent&&PLAYING)stopPlay()});let MVT=null,MV0=null;zoom.on('start.mv',e=>{clearTimeout(MVT);MV0=e.transform}).on('zoom.mv',e=>{if(PLAYING||!MV0)return;const t=e.transform;if(Math.abs(t.x-MV0.x)+Math.abs(t.y-MV0.y)>6||Math.abs(t.k/MV0.k-1)>.01){MV0=null;$('map').classList.add('mv')}}).on('end.mv',()=>{clearTimeout(MVT);MVT=setTimeout(()=>{const m=$('map');if(m.classList.contains('mv')){m.classList.remove('mv');place()}},160)});
 async function getJSON(u,lab){const r=await fetch(u);if(!r.ok)throw new Error(u);const rd=r.body&&r.body.getReader?r.body.getReader():null;if(!rd)return r.json();const parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('loader').textContent=lab+' '+Math.round(n/1024)+' KB'}const all=new Uint8Array(n);let o=0;parts.forEach(p=>{all.set(p,o);o+=p.length});return JSON.parse(new TextDecoder().decode(all))}
 /* shaded relief, built from AWS Terrain Tiles; bounds are Web Mercator fractions of the world */
 const RLF={"eu":[0.46875,0.28125,0.59375,0.40625],"reg":[0.5322265625,0.369140625,0.5419921875,0.376953125],"rome":[0.5343017578125,0.3712158203125,0.53515625,0.3720703125],"nap":[0.5390625,0.3751220703125,0.5404052734375,0.3759765625]};
@@ -1229,8 +1229,9 @@ if(b=q('[data-fill]')){INS=+b.dataset.fill;ADDF='all';goView('explore');return}
 if(q('[data-insx]')){INS=null;renderPanel(true);return}});
 $('pb').addEventListener('mouseover',e=>{if(PDAY)return;const o=e.target.closest('[data-id]'),id=o?o.dataset.id:null;ovm.selectAll('.mk').classed('hl',function(){return id&&this.dataset.id===id})});
 $('lbar').addEventListener('click',e=>{const b=e.target.closest('[data-layer]');if(!b)return;const k=b.dataset.layer,on=!LAYERS.includes(k);LAYERS=on?[...LAYERS,k]:LAYERS.filter(x=>x!==k);save();b.setAttribute('aria-pressed',String(on));buildMarkers(false);if(k==='prayer'){if(on){popFocus=null;openPop('pray')}else if(!$('pop').hidden&&popMode==='pray')closePop()}});
-function openPoi(id){if(!DEF[stage])return;const p=POIS[id];if(p.cat==='prayer'){popFocus=id;openPop('pray');return}if(innerWidth<=720&&sheet==='min')setSheet('mid');const el=$('pb').querySelector(view==='plan'?`.sp[data-id="${id}"]`:`.pc[data-id="${id}"]`);if(el){el.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});el.classList.add('flash');const d=el.querySelector('details');if(d)d.open=true;setTimeout(()=>el.classList.remove('flash'),1600)}else{stopPlay(true);view='explore';ADDF='all';focusId=id;INS=null;renderPanel();buildMarkers(false)}}
-$('ovm').addEventListener('click',e=>{const m=e.target.closest('.mk[data-id]');if(m&&m.dataset.id!=='home')openPoi(m.dataset.id)});
+function openPoi(id){if(!DEF[stage])return;const p=POIS[id];if(p.cat==='prayer'){popFocus=id;openPop('pray');return}if(innerWidth<=720&&sheet==='min')setSheet('mid');const el=$('pb').querySelector(view==='plan'?`.sp[data-id="${id}"]`:`.pc[data-id="${id}"]`);if(el){el.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});el.classList.add('flash');const d=el.querySelector('details');if(d)d.open=true;setTimeout(()=>el.classList.remove('flash'),1600)}else{stopPlay(true);view='explore';ADDF=FCATS.includes(p.cat)?p.cat:'all';focusId=id;INS=null;renderPanel();buildMarkers(false);requestAnimationFrame(()=>{ovm.selectAll('.mk').classed('hl',function(){return this.dataset.id===id});place();const c=$('pb').querySelector(`.pc[data-id="${id}"]`);if(!c)return;const d=c.querySelector('details');if(d)d.open=true;c.scrollIntoView({block:'start',behavior:'auto'})})}}
+/* a tap goes to the pin whose centre is nearest the finger, so crowded pins open the one you aimed at */
+$('ovm').addEventListener('click',e=>{let m=null,best=24*24;$('ovm').querySelectorAll('.mk[data-id]').forEach(g=>{const c=g.querySelector('circle.c');if(!c)return;const b=c.getBoundingClientRect();if(!b.width)return;const dx=b.x+b.width/2-e.clientX,dy=b.y+b.height/2-e.clientY,d=dx*dx+dy*dy;if(d<best){best=d;m=g}});if(!m)m=e.target.closest('.mk[data-id]');if(m&&m.dataset.id!=='home')openPoi(m.dataset.id)});
 $('ovm').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const m=e.target.closest('.mk[data-id]');if(m){e.preventDefault();openPoi(m.dataset.id)}}});
 function showPeek(m){const id=m.dataset.id,p=POIS[id];if(!p||id==='home'){peek.hidden=true;return}const f=PH[id],v=price(p,720);
 peek.innerHTML=`${f?`<img src="${esc(f.f)}" alt="">`:''}<b>${esc(p.n)}</b><span>${p.cat==='prayer'?'Mosque · tap for prayer times':CATS[p.cat][0]+' · '+(v?eur(v)+' each':'Free')}</span>${f?`<small>Photo: ${esc(f.a)} · ${esc(f.l)}</small>`:''}`;
