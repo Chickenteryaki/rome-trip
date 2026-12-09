@@ -208,7 +208,9 @@ select{font:inherit;color:inherit}
 .clock small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;max-width:12em;overflow:hidden;text-overflow:ellipsis}
 .clock.sim{border-color:var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 30%,transparent)}.clock.sim svg{animation:spin 1.6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .lbar{position:fixed;top:78px;left:450px;right:70px;display:flex;flex-wrap:wrap;gap:6px;z-index:4;pointer-events:none}
-.lbar[hidden]{display:none}.lbar>*{pointer-events:auto}
+.lbar[hidden]{display:none}
+.tab i{font-style:normal}.tab .ls{display:none}
+.lyr{display:none}.lbar>*{pointer-events:auto}
 .lbar button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:5px 12px 5px 9px;min-height:36px;cursor:pointer;font-size:13px;font-weight:500;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:background-color .2s,color .2s,border-color .2s}
 .lbar svg{width:15px;height:15px;fill:var(--cc);flex:none;transition:fill .2s}
 .lbar button[aria-pressed=true]{background:var(--cc);color:#fff;border-color:var(--cc)}.lbar button[aria-pressed=true] svg{fill:#fff}
@@ -293,7 +295,30 @@ details.dd{padding:2px 0;border-bottom:1px dashed var(--line);font-size:14px}.dd
 .th{width:58px;height:50px}.opt.has .ol,.opt.has .meta{padding-right:72px}.opt.has{min-height:68px}
 .pop{top:120px}
 .clock{position:fixed;top:70px;left:8px;padding:4px 10px;min-height:40px}.clock b{font-size:17px}.clock svg{width:18px;height:18px}
-.lbar{top:118px;left:8px;right:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 0 4px}.lbar::-webkit-scrollbar{display:none}.lbar button{flex:none}
+.top{gap:6px}
+.tabs{padding:3px;border-radius:12px;order:0}
+.tab{flex:1 1 0;min-width:0;padding:3px 4px;min-height:40px;text-align:center;border-radius:9px}
+.tab .lf{display:none}.tab .ls{display:inline}
+.tab b{font-size:13.5px}.tab span{font-size:11px}
+.clock{position:static;order:1;min-height:36px;padding:2px 10px;gap:6px;border-radius:12px}.clock small{display:none}.clock b{font-size:16px}.clock svg{width:16px;height:16px}
+.cost{position:static;order:3;min-height:36px;padding:3px 10px;gap:1px 6px;border-radius:12px}.cost{grid-template-columns:auto;min-width:76px}.cost b{font-size:16px;text-align:center}.cost span{display:none}.cost i{height:4px}
+.lyr{display:inline-flex;order:2;margin-right:auto;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);background:var(--glass);border-radius:12px;font:600 13px Outfit,sans-serif;color:var(--ink);cursor:pointer}
+.lyr[hidden]{display:none}
+.lyr em{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:var(--sc);color:#fff;font-size:12px;display:inline-grid;place-items:center;padding:0 5px}
+.lyr::after{content:"";width:7px;height:7px;border:solid var(--mut);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.lopen .lyr::after{transform:translateY(2px) rotate(-135deg)}
+.lbar{top:104px;left:8px;right:8px;flex-wrap:wrap;gap:6px;padding:8px;background:var(--glass);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:auto}
+html:not(.lopen) .lbar{display:none}
+.lbar button{min-height:34px;font-size:12.5px;padding:4px 10px 4px 8px;box-shadow:none}
+#zin,#zout{display:none}
+.zm{right:8px;gap:6px}.zm button{width:40px;height:40px;border-radius:11px}
+.attr{font-size:10px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 64px);opacity:.75;padding:0 5px}
+.attr button{min-height:0}
+/* the day name is already on the highlighted tab, so the panel skips its heading on phones */
+.ph{padding:0;border-bottom:0}.ph h1,.ph p,.ph .live{display:none}
+#map:not(.z2) .mk.lay:not(.way):not(.hl)>*,#map:not(.z2) .mk.alt:not(.hl)>*{scale:.48}
+#map:not(.z2) .mk.lay:not(.way):not(.hl) use,#map:not(.z2) .mk.alt:not(.hl) use,#map:not(.z2) .mk.lay:not(.way):not(.hl) .psh,#map:not(.z2) .mk.alt:not(.hl) .psh,#map:not(.z2) .mk.lay:not(.way):not(.hl) .gls,#map:not(.z2) .mk.alt:not(.hl) .gls{display:none}
+#map:not(.z2) .mk.on[data-id]:not([data-id=home]):not(.hl) .ml{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -328,6 +353,7 @@ details.dd{padding:2px 0;border-bottom:1px dashed var(--line);font-size:14px}.dd
 <div class="brand">Italy 27</div>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Trip stages"></nav>
 <button class="clock" id="clock" aria-haspopup="dialog" aria-expanded="false"><svg aria-hidden="true"><use href="#i-clock"/></svg><span><b id="clk">--:--</b><small id="clks">Rome time</small></span></button>
+<button class="lyr" id="lyr" aria-expanded="false" aria-controls="lbar" aria-label="Show on the map" hidden>Show <em id="lyrn">0</em></button>
 <button class="cost" id="cost" aria-haspopup="dialog" aria-expanded="false"><b id="cpp">£0</b><span id="cof">of £250 each</span><i id="cbar" style="--p:0%"></i></button>
 </div>
 
@@ -1082,7 +1108,8 @@ function fitStage(dur){if(mode==='eu'){if(stage!=='pre'&&LD&&leg==='drive'){fit(
 const C=stCity(stage);let ids;if(view==='explore')ids=Object.keys(POIS).filter(i=>cityOf(POIS[i])===C&&!FAR.includes(i));else{ids=(DAY[stage]||[]).map(e=>e.id).filter(i=>cityOf(POIS[i])===C&&(C==='rome'||i!=='home'));if(stage==='thu')ids=ids.filter(i=>i!=='cia')}if(!ids.length)ids=[C==='nap'?'brin':'home'];fit([...new Set(ids)].map(i=>projE(POIS[i].ll)),dur)}
 /* ---------- panel ---------- */
 function posInd(anim){const a=$('tab-'+stage),ind=$('tabs').querySelector('.tind');if(!a||!ind)return;const to={x:a.offsetLeft,w:a.offsetWidth,c:STAGES.find(s=>s.id===stage).c};ind.style.transition='none';if(anim&&TIND&&!RM()){ind.style.transform=`translateX(${TIND.x}px)`;ind.style.width=TIND.w+'px';ind.style.backgroundColor=TIND.c;void ind.offsetWidth;ind.style.transition=''}ind.style.transform=`translateX(${to.x}px)`;ind.style.width=to.w+'px';ind.style.backgroundColor=to.c;TIND=to}
-function renderTabs(){$('tabs').innerHTML='<i class="tind" aria-hidden="true"></i>'+STAGES.map(s=>`<button class="tab" role="tab" id="tab-${s.id}" aria-selected="${s.id===stage}" tabindex="${s.id===stage?0:-1}" style="--tc:${s.c}" data-st="${s.id}"><b>${s.lab}</b><span>${s.sub}</span></button>`).join('');posInd(true);const a=$('tab-'+stage);if(a)a.scrollIntoView({block:'nearest',inline:'center'})}
+const TSH={pre:['Pre','Now'],out:['Out','Thu'],thu:['Thu','21 Jan'],fri:['Fri','22 Jan'],sat:['Sat','23 Jan'],sun:['Sun','24 Jan'],home:['Home','Sun']};
+function renderTabs(){$('tabs').innerHTML='<i class="tind" aria-hidden="true"></i>'+STAGES.map(s=>`<button class="tab" role="tab" id="tab-${s.id}" aria-selected="${s.id===stage}" tabindex="${s.id===stage?0:-1}" style="--tc:${s.c}" data-st="${s.id}"><b><i class="lf">${s.lab}</i><i class="ls">${TSH[s.id][0]}</i></b><span><i class="lf">${s.sub}</i><i class="ls">${TSH[s.id][1]}</i></span></button>`).join('');posInd(true);const a=$('tab-'+stage);if(a)a.scrollIntoView({block:'nearest',inline:'center'})}
 function liveChips(){const r=romeNow(),now=Date.now(),d=(DEP-now)/864e5;let cd;if(now<DEP)cd=d>=1?Math.floor(d)+' days '+Math.floor((d%1)*24)+'h to take-off':Math.floor(d*24)+'h '+Math.floor((d*24%1)*60)+'m to take-off';else if(now<RARR)cd='Trip in progress';else cd='Trip done';return stage==='pre'?'':`<span class="chip">${cd}</span>`}
 function head(){const S=STAGES.find(s=>s.id===stage);document.documentElement.style.setProperty('--sc',S.c);$('ph').innerHTML=`<h1>${S.title}</h1><p>${S.dek}</p><div class="live" id="live">${liveChips()}</div>`}
 const llq=id=>id==='home'?encodeURIComponent(origin()):POIS[id].ll.join(','),legUrl=(a,b,m)=>`https://www.google.com/maps/dir/?api=1&origin=${llq(a)}&destination=${llq(b)}&travelmode=${MODES[m][2]}`;
@@ -1122,7 +1149,7 @@ const list=Object.entries(POIS).filter(([id,p])=>!['home','cia','brin','sixt','t
 if(!list.length)h+=`<p class="note">Nothing of that type in ${CNAME[C]} on this list yet.</p>`;
 list.forEach(([id,p,[d,q]])=>{const pv=price(p,720),hs=hoursTxt(p,wd),wm=Math.round(d*1.3/4.6*60),shut=hs==='Closed that day',rm=L.some(e=>e.id===id&&!e.fx);
 h+=`<div class="pc${focusId===id?' flash':''}" data-id="${id}">${phFig(id)}<h3><span>${p.n}</span><span class="pr">${pv?eur(pv):'Free'}</span></h3><div class="meta" style="padding:4px 0"><span>${CATS[p.cat][0]}</span>${p.hal?`<span class="tg ${HAL[p.hal][1]}">${HAL[p.hal][0]}</span>`:''}${(p.tags||[]).map(t=>`<span class="tg">${t}</span>`).join('')}${shut?`<span class="wn">Closed on ${S.lab}</span>`:''}${q?`<span>${wm<=30?wm+' min walk':d.toFixed(1)+' km'} from ${esc(nm(q))}</span>`:''}${p.du?`<span>About ${dtxt(p.du)}</span>`:''}</div><p>${p.d}</p>${p.tip?`<p><b>Tip:</b> ${p.tip}</p>`:''}${hs&&!shut?`<p class="note">${S.lab}: ${hs}</p>`:''}<div class="row">${inDay.has(id)?`<span class="okc">In your day</span>${rm?`<button class="btn ghost" data-unadd="${id}">Remove</button>`:''}`:RO()?'':`<button class="btn" data-add="${id}">Add to ${S.lab}</button>`}<a class="lk" href="${placeUrl(p)}" target="_blank" rel="noopener">Google Maps</a></div></div>`});return h}
-function renderLayers(){const b=$('lbar');if(!DEF[stage]||view==='explore'){b.hidden=true;return}b.hidden=false;b.innerHTML=`<button data-layer="way" aria-pressed="${LAYERS.includes('way')}" style="--cc:#c98a00"><svg aria-hidden="true"><use href="#i-photo"/></svg>On the way</button>`+FCATS.map(k=>`<button data-layer="${k}" aria-pressed="${LAYERS.includes(k)}" style="--cc:${CATS[k][1]}"><svg aria-hidden="true"><use href="#${CATS[k][2]}"/></svg>${CATS[k][0]}</button>`).join('')}
+function renderLayers(){const b=$('lbar');$('lyrn').textContent=LAYERS.length;if(!DEF[stage]||view==='explore'){b.hidden=true;$('lyr').hidden=true;lyrOpen(false);return}b.hidden=false;$('lyr').hidden=false;b.innerHTML=`<button data-layer="way" aria-pressed="${LAYERS.includes('way')}" style="--cc:#c98a00"><svg aria-hidden="true"><use href="#i-photo"/></svg>On the way</button>`+FCATS.map(k=>`<button data-layer="${k}" aria-pressed="${LAYERS.includes(k)}" style="--cc:${CATS[k][1]}"><svg aria-hidden="true"><use href="#${CATS[k][2]}"/></svg>${CATS[k][0]}</button>`).join('')}
 function snap(){UNDO={st:stage,d:DAY[stage].map(e=>Object.assign({},e))}}
 /* new stops go where they add the least extra distance, never into a fixed slot like the airport arrival or the Sixt pickup */
 function addStop(id){const L=DAY[stage],p=POIS[id],C=cityOf(p);snap();let at=INS!=null&&INS>=1&&INS<=L.length?INS:null;
@@ -1228,10 +1255,13 @@ if(q('[data-pray]')){popFocus=null;openPop('pray');return}
 if(b=q('[data-fill]')){INS=+b.dataset.fill;ADDF='all';goView('explore');return}
 if(q('[data-insx]')){INS=null;renderPanel(true);return}});
 $('pb').addEventListener('mouseover',e=>{if(PDAY)return;const o=e.target.closest('[data-id]'),id=o?o.dataset.id:null;ovm.selectAll('.mk').classed('hl',function(){return id&&this.dataset.id===id})});
-$('lbar').addEventListener('click',e=>{const b=e.target.closest('[data-layer]');if(!b)return;const k=b.dataset.layer,on=!LAYERS.includes(k);LAYERS=on?[...LAYERS,k]:LAYERS.filter(x=>x!==k);save();b.setAttribute('aria-pressed',String(on));buildMarkers(false);if(k==='prayer'){if(on){popFocus=null;openPop('pray')}else if(!$('pop').hidden&&popMode==='pray')closePop()}});
+function lyrOpen(on){document.documentElement.classList.toggle('lopen',on);$('lyr').setAttribute('aria-expanded',String(on))}
+$('lyr').addEventListener('click',()=>lyrOpen(!document.documentElement.classList.contains('lopen')));
+$('map').addEventListener('pointerdown',()=>{if(document.documentElement.classList.contains('lopen'))lyrOpen(false)});
+$('lbar').addEventListener('click',e=>{const b=e.target.closest('[data-layer]');if(!b)return;const k=b.dataset.layer,on=!LAYERS.includes(k);LAYERS=on?[...LAYERS,k]:LAYERS.filter(x=>x!==k);save();$('lyrn').textContent=LAYERS.length;b.setAttribute('aria-pressed',String(on));buildMarkers(false);if(k==='prayer'){if(on){popFocus=null;openPop('pray')}else if(!$('pop').hidden&&popMode==='pray')closePop()}});
 function openPoi(id){if(!DEF[stage])return;const p=POIS[id];if(p.cat==='prayer'){popFocus=id;openPop('pray');return}if(innerWidth<=720&&sheet==='min')setSheet('mid');const el=$('pb').querySelector(view==='plan'?`.sp[data-id="${id}"]`:`.pc[data-id="${id}"]`);if(el){el.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});el.classList.add('flash');const d=el.querySelector('details');if(d)d.open=true;setTimeout(()=>el.classList.remove('flash'),1600)}else{stopPlay(true);view='explore';ADDF=FCATS.includes(p.cat)?p.cat:'all';focusId=id;INS=null;renderPanel();buildMarkers(false);requestAnimationFrame(()=>{ovm.selectAll('.mk').classed('hl',function(){return this.dataset.id===id});place();const c=$('pb').querySelector(`.pc[data-id="${id}"]`);if(!c)return;const d=c.querySelector('details');if(d)d.open=true;c.scrollIntoView({block:'start',behavior:'auto'})})}}
 /* a tap goes to the pin whose centre is nearest the finger, so crowded pins open the one you aimed at */
-$('ovm').addEventListener('click',e=>{let m=null,best=24*24;$('ovm').querySelectorAll('.mk[data-id]').forEach(g=>{const c=g.querySelector('circle.c');if(!c)return;const b=c.getBoundingClientRect();if(!b.width)return;const dx=b.x+b.width/2-e.clientX,dy=b.y+b.height/2-e.clientY,d=dx*dx+dy*dy;if(d<best){best=d;m=g}});if(!m)m=e.target.closest('.mk[data-id]');if(m&&m.dataset.id!=='home')openPoi(m.dataset.id)});
+$('ovm').addEventListener('click',e=>{let m=null,best=24*24,near=0;const small=g=>(g.classList.contains('lay')&&!g.classList.contains('way'))||g.classList.contains('alt');$('ovm').querySelectorAll('.mk[data-id]').forEach(g=>{const c=g.querySelector('circle.c');if(!c)return;const b=c.getBoundingClientRect();if(!b.width)return;const dx=b.x+b.width/2-e.clientX,dy=b.y+b.height/2-e.clientY,d=dx*dx+dy*dy;if(d<144&&small(g))near++;if(d<best){best=d;m=g}});/* on touch screens, a tap on a tight cluster of small dots zooms in on it rather than guessing which one was meant */if(m&&small(m)&&near>1&&matchMedia('(pointer:coarse)').matches&&!$('map').classList.contains('z2')&&!m.classList.contains('hl')){const r=$('map').getBoundingClientRect();svg.transition().duration(RM()?0:450).call(zoom.scaleBy,2.6,[e.clientX-r.left,e.clientY-r.top]);return}if(!m)m=e.target.closest('.mk[data-id]');if(m&&m.dataset.id!=='home')openPoi(m.dataset.id)});
 $('ovm').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const m=e.target.closest('.mk[data-id]');if(m){e.preventDefault();openPoi(m.dataset.id)}}});
 function showPeek(m){const id=m.dataset.id,p=POIS[id];if(!p||id==='home'){peek.hidden=true;return}const f=PH[id],v=price(p,720);
 peek.innerHTML=`${f?`<img src="${esc(f.f)}" alt="">`:''}<b>${esc(p.n)}</b><span>${p.cat==='prayer'?'Mosque · tap for prayer times':CATS[p.cat][0]+' · '+(v?eur(v)+' each':'Free')}</span>${f?`<small>Photo: ${esc(f.a)} · ${esc(f.l)}</small>`:''}`;
