@@ -142,6 +142,7 @@ h2.g{font-size:13px;color:var(--mut);font-weight:600;margin:16px 0 2px}
 .eul.it{font-size:22px;letter-spacing:.3em;fill:var(--acc);opacity:.85}
 .rlf{pointer-events:none}.rlf.hill{transition:opacity .4s}.z2 .rlf.hill{opacity:.7}.z3 .rlf.hill{opacity:.45}
 .bld{pointer-events:none}
+.mv .bld,.mv .l-minor,.mv .l-pedestrian,.mv .rlf.hill,.mv #r3s,.mv #r3b,.mv #r3c,.mv #n3s,.mv #n3b,.mv #n3c,.mv .psh,.mv .gls,.mv .st{display:none!important}
 .bs{fill:light-dark(#cbbca3,#1c1f24);stroke:light-dark(#bcab90,#17191d);stroke-width:1;vector-effect:non-scaling-stroke}
 .btp{fill:light-dark(#ece3d4,#41464f);stroke:light-dark(#d2c4ad,#2a2e35);stroke-width:.6;vector-effect:non-scaling-stroke}
 .btp.tall{fill:light-dark(#f3e6cf,#4a4f58)}
@@ -753,11 +754,15 @@ if(cN){const o=sm(k,4,9);gN.style('display',o>0?null:'none').style('opacity',o<1
 cam3(k);el.classList.toggle('z1',k>30);el.classList.toggle('z2',k>60);el.classList.toggle('z3',k>135);el.classList.toggle('zl',k>1.5)}
 /* fake 3D: copies of land and landmarks drawn a few screen pixels lower, so they read as raised slabs and buildings */
 const BZ=80,X3=[['eus','E',0,1],['eux','E',0,.5],['rbb2','R',0,1,26,BZ],['rbb1','R',0,.5,26,BZ],['rba2','R',0,1,16,BZ],['rba1','R',0,.5,16,BZ],['rbt','R',0,0,16,BZ],['r3s','R',.8,1],['r3a','R',0,1],['r3b','R',0,.66],['r3c','R',0,.33],['r3t','R',0,0],['nbb2','N',0,1,26,BZ],['nbb1','N',0,.5,26,BZ],['nba2','N',0,1,16,BZ],['nba1','N',0,.5,16,BZ],['nbt','N',0,0,16,BZ],['n3s','N',.8,1],['n3a','N',0,1],['n3b','N',0,.66],['n3c','N',0,.33],['n3t','N',0,0]].map(([id,b,fx,fy,m,mz])=>({g:d3.select('#'+id),b,fx,fy,m:m||32,mz:mz||0}));
-function cam3(k){const hE=RM()?3:Math.max(4,Math.min(8,4+Math.log2(1+k))),pm=(S,lat)=>S/(40075016*Math.cos(lat*Math.PI/180));
+const LZ={};function lazy(k){if(!EU)return;const cx=(innerWidth/2-T.x)/k,cy=(innerHeight/2-T.y)/k,near=ll=>{const q=projE(ll);return Math.hypot(q[0]-cx,q[1]-cy)<90};
+const go=(key,test,fn)=>{if(!LZ[key]&&test){LZ[key]=1;fn()}};const im=id=>{const e=document.getElementById(id);if(e&&e.dataset.src){e.setAttribute('href',e.dataset.src);delete e.dataset.src}};
+go('hr',RD&&k>12&&near([41.9,12.49]),()=>im('hillr'));go('hn',cN&&k>12&&near([40.84,14.25]),()=>im('hilln'));
+go('br',RD&&k>50&&near([41.9,12.48]),()=>loadBld('data/bld-rome.json','r'));go('bn',cN&&k>50&&near([40.846,14.25]),()=>loadBld('data/bld-nap.json','n'))}
+function cam3(k){lazy(k);const hE=RM()?3:Math.max(4,Math.min(8,4+Math.log2(1+k))),pm=(S,lat)=>S/(40075016*Math.cos(lat*Math.PI/180));
 X3.forEach(o=>{const par=(o.b==='E'?gE:o.b==='R'?gR:gN).node().style,dp=par.display;const off=dp==='none'||k<o.mz;o.g.style('display',off?'none':null).style('opacity',par.opacity||null);if(off)return;
 let x,y,s,h;if(o.b==='E'){x=T.x;y=T.y;s=k;h=o.g.attr('id')==='eus'?hE*2.2:hE}else if(o.b==='R'){if(!RD)return;x=T.x+k*cR[0];y=T.y+k*cR[1];s=k*rR;h=Math.min(22*o.m/32,o.m*s*pm(RD.S,41.9))}else{if(!NP||!cN)return;x=T.x+k*cN[0];y=T.y+k*cN[1];s=k*rN;h=Math.min(22*o.m/32,o.m*s*pm(NP.S,40.85))}
 o.g.attr('transform',`translate(${(x+o.fx*h).toFixed(1)},${(y+o.fy*h).toFixed(1)}) scale(${s})`)})}
-svg.call(zoom).on('dblclick.zoom',null);zoom.on('start.play',e=>{if(e.sourceEvent&&PLAYING)stopPlay()});
+svg.call(zoom).on('dblclick.zoom',null);zoom.on('start.play',e=>{if(e.sourceEvent&&PLAYING)stopPlay()});let MVT=null;zoom.on('start.mv',()=>{clearTimeout(MVT);$('map').classList.add('mv')}).on('end.mv',()=>{clearTimeout(MVT);MVT=setTimeout(()=>$('map').classList.remove('mv'),160)});
 async function getJSON(u,lab){const r=await fetch(u);if(!r.ok)throw new Error(u);const rd=r.body&&r.body.getReader?r.body.getReader():null;if(!rd)return r.json();const parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('loader').textContent=lab+' '+Math.round(n/1024)+' KB'}const all=new Uint8Array(n);let o=0;parts.forEach(p=>{all.set(p,o);o+=p.length});return JSON.parse(new TextDecoder().decode(all))}
 /* shaded relief, built from AWS Terrain Tiles; bounds are Web Mercator fractions of the world */
 const RLF={"eu":[0.46875,0.28125,0.59375,0.40625],"reg":[0.5322265625,0.369140625,0.5419921875,0.376953125],"rome":[0.5343017578125,0.3712158203125,0.53515625,0.3720703125],"nap":[0.5390625,0.3751220703125,0.5404052734375,0.3759765625]};
@@ -767,18 +772,18 @@ function rimg(sel,k,S,ox,oy,href,first){const b=RLF[k],im=first?sel.insert('imag
 const swapReg=()=>{const r=document.getElementById('regimg');if(r)r.setAttribute('href',regHref())};
 new MutationObserver(swapReg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',swapReg)}catch(e){}
 function loadBld(u,pre,again){fetch(u).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;[['bb2','b','bs'],['bb1','b','bs'],['ba2','a','bs'],['ba1','a','bs'],['bt','a','btp'],['bt','b','btp tall']].forEach(([g,k,c])=>{if(j[k])d3.select('#'+pre+g).append('path').attr('class',c).attr('d',j[k])});if(T)cam()}).catch(()=>{})}
-function drawBase(){rR=EU.E/RD.S;cR=[RD.ox*rR-EU.ox,RD.oy*rR-EU.oy];const L=RD.layers,add=(cls,d)=>{if(d)gR.append('path').attr('class',cls).attr('d',d)};rimg(gR,'reg',RD.S,RD.ox,RD.oy,regHref()).attr('id','regimg');rimg(gR,'rome',RD.S,RD.ox,RD.oy,'img/relief/rome.webp').classed('hill',true);
+function drawBase(){rR=EU.E/RD.S;cR=[RD.ox*rR-EU.ox,RD.oy*rR-EU.oy];const L=RD.layers,add=(cls,d)=>{if(d)gR.append('path').attr('class',cls).attr('d',d)};rimg(gR,'reg',RD.S,RD.ox,RD.oy,regHref()).attr('id','regimg');rimg(gR,'rome',RD.S,RD.ox,RD.oy,null).classed('hill',true).attr('id','hillr').attr('data-src','img/relief/rome.webp');
 add('l-park',L.park);add('l-lake',L.lake);add('vat',RD.landmarks.vatican);add('l-river',L.river);
 ['minor','pedestrian','tertiary','secondary','primary','motorway','runway'].forEach(k=>add('rd l-'+k,L[k]));
 [['A','#F68B1F'],['B','#3783C6'],['C','#57B947']].forEach(([k,c])=>{if(L['metro'+k])gR.append('path').attr('class','l-metro').attr('stroke',c).attr('d',L['metro'+k])});
-setTimeout(()=>loadBld('data/bld-rome.json','r'),1200);['colosseum','pantheon','stpeters','castel','mosque','olimpico'].forEach(k=>{const d=RD.landmarks[k];if(!d)return;[['r3s','lmk3s'],['r3a','lmk3'],['r3b','lmk3'],['r3c','lmk3'],['r3t','lmk']].forEach(([g,c])=>d3.select('#'+g).append('path').attr('class',c).attr('d',d))});
+['colosseum','pantheon','stpeters','castel','mosque','olimpico'].forEach(k=>{const d=RD.landmarks[k];if(!d)return;[['r3s','lmk3s'],['r3a','lmk3'],['r3b','lmk3'],['r3c','lmk3'],['r3t','lmk']].forEach(([g,c])=>d3.select('#'+g).append('path').attr('class',c).attr('d',d))});
 d3.select('#eus').append('path').attr('class','eu-sh').attr('d',EU.land);d3.select('#eux').append('path').attr('class','eu-side').attr('d',EU.land);
 gE.append('path').attr('class','eu-coast').attr('d',EU.land);gE.append('path').attr('class','eu-land').attr('d',EU.land);gE.append('path').attr('class','eu-land2').attr('d',EU.land);rimg(gE,'eu',EU.E,EU.ox,EU.oy,'img/relief/eu.webp');}
 function drawNaples(){if(!NP||!EU||cN)return;rN=EU.E/NP.S;cN=[NP.ox*rN-EU.ox,NP.oy*rN-EU.oy];const L=NP.layers,add=(cls,d)=>{if(d)gN.append('path').attr('class',cls).attr('d',d)};
-add('n-land',L.land);add('n-sea',L.sea);add('n-isl',L.island);rimg(gN,'nap',NP.S,NP.ox,NP.oy,'img/relief/nap.webp').classed('hill',true);add('l-park',L.park);
+add('n-land',L.land);add('n-sea',L.sea);add('n-isl',L.island);rimg(gN,'nap',NP.S,NP.ox,NP.oy,null).classed('hill',true).attr('id','hilln').attr('data-src','img/relief/nap.webp');add('l-park',L.park);
 ['minor','pedestrian','tertiary','secondary','primary','motorway','runway'].forEach(k=>add('rd l-'+k,L[k]));
 if(L.fun)gN.append('path').attr('class','l-metro l-fun').attr('d',L.fun);if(L.metro1)gN.append('path').attr('class','l-metro').attr('stroke','#e3a21a').attr('d',L.metro1);
-setTimeout(()=>loadBld('data/bld-nap.json','n'),600);Object.values(NP.landmarks).forEach(d=>[['n3s','lmk3s'],['n3a','lmk3'],['n3b','lmk3'],['n3c','lmk3'],['n3t','lmk']].forEach(([g,c])=>d3.select('#'+g).append('path').attr('class',c).attr('d',d)));cam()}
+delete LZ.hn;Object.values(NP.landmarks).forEach(d=>[['n3s','lmk3s'],['n3a','lmk3'],['n3b','lmk3'],['n3c','lmk3'],['n3t','lmk']].forEach(([g,c])=>d3.select('#'+g).append('path').attr('class',c).attr('d',d)));cam()}
 let napQ=null;const napP=()=>napQ||(napQ=Promise.all(['data/naples.json','data/a1.json'].map(u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null))).then(([n,a])=>{if(n)NP=n;if(a)A1=a;drawNaples();return NP}));
 function drawLondon(){if(!LD||!EU||$('lonl'))return;const r=EU.E/LD.S,g=gE.append('g').attr('id','lonl').attr('transform',`translate(${LD.ox*r-EU.ox},${LD.oy*r-EU.oy}) scale(${r})`),L=LD.layers,add=(c,d)=>{if(d)g.append('path').attr('class',c).attr('d',d)};add('l-lake',L.lake);add('l-river',L.river);add('rd l-primary',L.primary);add('rd l-trunk',L.trunk);add('rd l-motorway',L.motorway);add('rd l-runway',L.runway)}
 function pad(){const pn=$('panel').getBoundingClientRect(),mob=innerWidth<=720,lb=$('lbar'),lt=lb&&!lb.hidden?lb.getBoundingClientRect().bottom+30:0;return mob?{l:24,r:62,t:Math.max(150,lt),b:innerHeight-pn.top+46}:{l:pn.right+40,r:70,t:Math.max(120,lt),b:40}}
@@ -1039,9 +1044,9 @@ setInterval(()=>{const l=$('live');if(l)l.innerHTML=liveChips();if(SIM==null)set
 function autoStage(){const h=location.hash.slice(1);if(STAGES.some(s=>s.id===h))return h;const now=Date.now(),r=romeNow();if(now<DEP)return 'pre';if(now<ARR)return 'out';if(now>RDEP-3*36e5&&now<RARR)return 'home';if(r.y===2027&&r.m===1&&r.d>=21&&r.d<=24)return['thu','fri','sat','sun'][r.d-21];return 'thu'}
 renderCost();stage=autoStage();renderTabs();renderPanel();setClock(null);initGroup();
 fetch('data/photos.json').then(r=>r.ok?r.json():{}).then(j=>{PH=j||{};renderPanel(true)}).catch(()=>{});
-const lonP=fetch('data/london.json').then(r=>r.ok?r.json():null).catch(()=>null);
+const lonP=new Promise(r=>setTimeout(r,['out','home'].includes(stage)?0:5000)).then(()=>fetch('data/london.json')).then(r=>r.ok?r.json():null).catch(()=>null);
 fetch('data/pickup.json').then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(!j||!Array.isArray(j.pts)||!Array.isArray(j.stops))return;PKD=j;if(stage==='out'){renderPanel(true);if(RD&&mode==='eu'){buildMarkers(false);if(leg==='drive')fitStage(600)}}});
-Promise.all([getJSON('data/rome.json','Loading the map of Rome…'),getJSON('data/europe.json','Loading Europe…'),['out','home'].includes(stage)?lonP:null,stage==='fri'?napP():null]).then(([a,b,c])=>{RD=a;EU=b;if(c)LD=c;drawBase();drawLondon();drawNaples();$('loader').remove();setStage(stage,true);napP().then(()=>{if(stage==='fri')buildMarkers(false)});if(!LD)lonP.then(j=>{if(!j)return;LD=j;drawLondon();if(mode==='eu'&&stage!=='pre'){buildMarkers(false);fitStage(600)}})}).catch(()=>{$('loader').textContent='The map could not load. Reload the page to try again.'});
+Promise.all([getJSON('data/rome.json','Loading the map of Rome…'),getJSON('data/europe.json','Loading Europe…'),['out','home'].includes(stage)?lonP:null,stage==='fri'?napP():null]).then(([a,b,c])=>{RD=a;EU=b;if(c)LD=c;drawBase();drawLondon();drawNaples();$('loader').remove();setStage(stage,true);(stage==='fri'?napP():new Promise(r=>setTimeout(r,6000)).then(napP)).then(()=>{if(stage==='fri')buildMarkers(false)});if(!LD)lonP.then(j=>{if(!j)return;LD=j;drawLondon();if(mode==='eu'&&stage!=='pre'){buildMarkers(false);fitStage(600)}})}).catch(()=>{$('loader').textContent='The map could not load. Reload the page to try again.'});
 }
 </script>
 </body>
