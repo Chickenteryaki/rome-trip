@@ -209,6 +209,24 @@ select{font:inherit;color:inherit}
 .clock.sim{border-color:var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 30%,transparent)}.clock.sim svg{animation:spin 1.6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .lbar{position:fixed;top:78px;left:450px;right:70px;display:flex;flex-wrap:wrap;gap:6px;z-index:4;pointer-events:none}
 .lbar[hidden]{display:none}
+button.brand{cursor:pointer;color:var(--ink)}.shw{display:none}
+.egg{width:min(540px,calc(100% - 28px));max-width:none;max-height:calc(100% - 24px);margin:auto;padding:0;border:0;background:none;overflow:visible;cursor:pointer}
+.egg::backdrop{background:rgba(12,16,26,.72)}
+.egg .ek{position:relative;display:block;overflow:hidden;border-radius:18px;aspect-ratio:960/536;max-height:calc(50dvh - 24px);width:100%;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:eggpop .5s cubic-bezier(.2,1.1,.4,1) both}
+.egg .ek+.ek{margin-top:14px;animation-delay:.28s}
+.egg svg{position:absolute;inset:0;width:100%;height:100%}
+.egg h2{position:relative;margin:0;padding-top:15px;text-align:center;font:700 clamp(22px,6.8vw,38px)/1.1 Cinzel,serif;color:#fff;text-shadow:0 2px 14px rgba(10,20,45,.6)}
+.egg .ex{position:absolute;right:8px;top:8px;z-index:1;width:1px;height:1px;overflow:hidden;opacity:0;border:0;padding:0}
+.egg .ex:focus-visible{width:auto;height:auto;opacity:1;padding:8px 14px;border-radius:12px;background:#10182a;color:#fff;font:600 14px Outfit,sans-serif;outline:3px solid #fff}
+.egg .sn{animation:eggsnow linear infinite}.egg .cc{animation:eggcable 34s linear infinite alternate}
+.egg .pm{animation:eggsway 6s ease-in-out infinite alternate;transform-origin:0 0}
+.egg .cn{animation:eggcanoe 30s linear infinite alternate}.egg .sh{animation:eggsh 3.2s ease-in-out infinite alternate}
+@keyframes eggpop{from{opacity:0;transform:translateY(26px) scale(.9)}}
+@keyframes eggsnow{from{transform:translate(0,-40px)}to{transform:translate(50px,840px)}}
+@keyframes eggcable{from{transform:translate(435px,400px)}to{transform:translate(765px,448px)}}
+@keyframes eggsway{from{transform:rotate(-2.5deg)}to{transform:rotate(3deg)}}
+@keyframes eggcanoe{from{transform:translate(500px,585px)}to{transform:translate(690px,592px)}}
+@keyframes eggsh{from{opacity:.25}to{opacity:.75}}
 .tab i{font-style:normal}.tab .ls{display:none}
 .lyr{display:none}.lbar>*{pointer-events:auto}
 .lbar button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:5px 12px 5px 9px;min-height:36px;cursor:pointer;font-size:13px;font-weight:500;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:background-color .2s,color .2s,border-color .2s}
@@ -292,6 +310,7 @@ html[data-sh=max] .attr,html[data-sh=max] .zm{display:none}
 .shb{display:inline-flex;align-items:center;gap:4px;position:absolute;top:4px;right:10px;z-index:2;height:26px;padding:0 10px 0 7px;border:1px solid var(--line);border-radius:13px;background:var(--glass);color:var(--ink);font:600 12px Outfit,sans-serif;cursor:pointer}
 .shb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
 .shb.up svg{transform:rotate(180deg)}
+.shw{display:block;position:absolute;top:0;left:6px;z-index:2;height:30px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:700 13px Cinzel,serif;letter-spacing:.02em;cursor:pointer}
 .grip::after{content:"";position:absolute;left:50%;top:11px;width:42px;height:5px;border-radius:3px;background:var(--mut);opacity:.5;transform:translateX(-50%)}
 .ph{padding:2px 16px 10px}
 .ph h1{font-size:21px}
@@ -355,7 +374,7 @@ html:not(.lopen) .lbar{display:none}
 <div class="loader" id="loader">Loading the map of Rome…</div>
 
 <div class="top">
-<div class="brand">Italy 27</div>
+<button class="brand" data-egg>Italy 27</button>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Trip stages"></nav>
 <button class="clock" id="clock" aria-haspopup="dialog" aria-expanded="false"><svg aria-hidden="true"><use href="#i-clock"/></svg><span><b id="clk">--:--</b><small id="clks">Rome time</small></span></button>
 <button class="lyr" id="lyr" aria-expanded="false" aria-controls="lbar" aria-label="Show on the map" hidden>Show <em id="lyrn">0</em></button>
@@ -366,10 +385,13 @@ html:not(.lopen) .lbar{display:none}
 
 <aside class="panel" id="panel">
 <button class="grip" id="grip" aria-label="Resize the plan panel"></button>
+<button class="shw" data-egg>Italy 27</button>
 <button class="shb" id="shb" aria-label="Make the plan smaller to see the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>Map</span></button>
 <div class="ph" id="ph"></div>
 <div class="pb" id="pb"></div>
 </aside>
+
+<dialog class="egg" id="egg" aria-label="Where next?"></dialog>
 
 <div class="pop" id="pop" role="dialog" aria-label="Budget breakdown" hidden></div>
 <div class="zm"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit this stage" style="font-size:15px">⤢</button><button id="zloc" aria-label="Show where I am" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v3.2M12 18.3v3.2M2.5 12h3.2M18.3 12h3.2" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="7" fill="none" stroke-width="2"/></svg></button><button id="zhelp" aria-label="Help: emergency numbers and Italian phrases" aria-expanded="false" style="font-size:18px">?</button></div>
@@ -1298,7 +1320,29 @@ if(id==='reset'&&RO()){toast('Switch to My plan first');return}
 if(id==='reset'){UNDO={all:JSON.parse(JSON.stringify(DAY))};for(const st in DEF)DAY[st]=cloneDef(st);save();refresh();toast('All four days are back to the suggested plan',1)}
 if(id==='copy'){const{t}=totals();let s='Rome and Naples, 21 to 24 Jan: our plan\n';for(const st in DEF){const S=STAGES.find(x=>x.id===st),P=dayPlan(st);s+='\n'+S.title+'\n';P.rows.forEach(rw=>{if(rw.type==='stop')s+=hm(rw.t0)+'  '+(rw.e.lab||rw.p.n)+'\n';else if(rw.type==='leg'&&rw.o.min>=12)s+='       '+MODES[rw.o.m][0].toLowerCase()+', '+dtxt(rw.o.min)+'\n'})}s+='\nAbout '+eur(t)+' (£'+Math.round(t/RATE)+') each, including getting to Stansted and the Friday car. Flights and the Airbnb are extra.';
 try{await navigator.clipboard.writeText(s);toast('Plan copied: paste it in the group chat')}catch(x){const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='width:100%;height:160px;margin-top:10px;font-size:13px';$('pop').append(ta);ta.select();toast('Copy the text below')}}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;peek.hidden=true;if(PLAYING)stopPlay();if(!$('pop').hidden){const m=popMode,t=POPTAB;closePop();(m==='cred'?$('pcred'):m==='pray'?($('pb').querySelector('[data-pray]')||$('cost')):t==='time'?$('clock'):$('cost')).focus()}});
+/* easter egg: tapping the title pops up the next two trips; tap anywhere to close */
+const eggR=(n,f)=>Array.from({length:n},(_,i)=>f(i,(i*137.508)%360/360,(i*61.8)%100/100)).join('');
+const eggPine=(x,y,h,c)=>`<path fill="${c}" d="M${x} ${y-h}l${h*.2} ${h*.4}h${-h*.08}l${h*.17} ${h*.32}h${-h*.1}l${h*.16} ${h*.28}h${-h*.7}l${h*.16} ${-h*.28}h${-h*.1}l${h*.17} ${-h*.32}h${-h*.08}z"/>`;
+const eggHut=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path fill="#5b3524" d="M-30-34h60V0h-60z"/><path fill="#ffd27a" d="M-20-24h14v13h-14zM6-24h14v13H6z"/><path fill="#f5f9ff" d="M-42-30L0-62 42-30l-6 5L0-51l-36 26z"/><path fill="#7a4a31" d="M-34-9h68v4h-68z"/></g>`;
+const eggBun=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path stroke="#2b2433" stroke-width="3.5" d="M-24 0v34M-8 0v34M8 0v34M24 0v34"/><path fill="#4a3038" d="M-32-5h64v7h-64z"/><path fill="#69424a" d="M-24-26h48v22h-48z"/><path fill="#ffd486" d="M-16-21h11v13h-11zM5-21h11v13H5z"/><path fill="#8d5d4c" d="M-38-23L0-58l38 35z"/></g>`;
+const EGG=[{n:'Switzerland 2028?',vb:'180 88 960 536',svg:()=>`<defs><linearGradient id="eg1" x2="0" y2="1"><stop stop-color="#27457f"/><stop offset=".45" stop-color="#7f9fd0"/><stop offset=".8" stop-color="#f6cfb4"/></linearGradient></defs><path fill="url(#eg1)" d="M0 0h1200v800H0z"/>
+<path fill="#9db3d6" d="M0 520l110-120 70 60 120-150 90 110 80-50 130 130 110-110 90 60 120-150 110 130 60-50 110 120v300H0z"/><path fill="#c9d8ee" d="M300 310l34 42-30 18-26-20zM920 300l36 42-30 14-32-18z"/>
+<g transform="translate(0 48)"><path fill="#5f7aa8" d="M340 650l140-190 62-100 40-122 26-30 32 62 34 84 66 80 50 80 110 136z"/><path fill="#f3f8ff" d="M410 556l70-96 62-100 40-122 26-30 8 70-22 60 14 56-34 50 8 60-44 30-20 60-50-26z"/><path fill="#d5e2f4" d="M608 208l32 62 34 84-30-22-18 34-10-88zM674 354l66 80 26 42-50-28-24 22-30-60z"/></g>
+<path fill="#e6eefa" d="M0 610c160-70 300-40 460 0s330-60 740-10v200H0z"/>${eggR(26,(i,a,b)=>eggPine(20+i*46+a*20,628+b*26,46+a*26,i%3?'#2f5560':'#24454f'))}
+<path fill="#fff" d="M0 668c220-50 420 10 640-12s380-26 560 2v142H0z"/>${eggHut(285,668,1.1)}${eggHut(868,676,1.15)}${eggHut(965,668,.9)}
+<path stroke="#1d2b45" stroke-width="2" fill="none" d="M-40 331L1240 517"/><g class="cc"><path stroke="#1d2b45" stroke-width="3" d="M0 0v22"/><rect x="-26" y="22" width="52" height="34" rx="8" fill="#d52b1e"/><path fill="#dff0ff" d="M-20 28h17v13h-17zM3 28h17v13H3z"/><path fill="#fff" d="M-2.500 44h5v3h3v4h-3v3h-5v-3h-3v-4h3z"/></g>
+${eggHut(715,612,.62)}${eggHut(508,610,.55)}${eggR(46,()=>{const a=Math.random(),b=Math.random();return`<circle class="sn" cx="${(a*1180).toFixed(0)}" r="${(1.6+b*2.6).toFixed(1)}" fill="#fff" opacity="${(.55+b*.4).toFixed(2)}" style="animation-duration:${(9+a*9).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s"/>`})}`},
+{n:'Tahiti 2029?',vb:'160 80 960 536',svg:()=>`<defs><linearGradient id="eg2" x2="0" y2="1"><stop stop-color="#2a2f6b"/><stop offset=".3" stop-color="#b4527c"/><stop offset=".5" stop-color="#ff8f5e"/><stop offset=".62" stop-color="#ffd27c"/></linearGradient><linearGradient id="eg3" x2="0" y2="1"><stop stop-color="#f7ad72"/><stop offset=".16" stop-color="#4fb3ad"/><stop offset=".5" stop-color="#15919a"/><stop offset="1" stop-color="#0a5468"/></linearGradient></defs><path fill="url(#eg2)" d="M0 0h1200v800H0z"/>
+<circle cx="690" cy="440" r="120" fill="#ffe3a0" opacity=".25"/><circle cx="690" cy="440" r="66" fill="#fff0c2"/>
+<path fill="#6c4670" d="M180 492l150-58 90-26 70-92 30-46 34 6 22 60 50 46 90 34 80 30 224 46z"/><path fill="#4b3563" d="M180 492l150-58 90-26 70-92 30-46 8 70-26 54 20 40-40 58z"/><path fill="#3b4a55" d="M0 492c200-22 420-20 600-10s420-14 600 4v16H0z"/>
+<path fill="url(#eg3)" d="M0 490h1200v310H0z"/>${eggR(9,(i,a)=>`<ellipse class="sh" cx="${690+(a-.5)*26}" cy="${503+i*13}" rx="${62-i*4}" ry="2.600" fill="#fff0c2" style="animation-delay:-${(a*3).toFixed(1)}s"/>`)}
+${eggR(12,(i,a,b)=>`<path class="sh" d="M${(a*1140).toFixed(0)} ${(560+b*200).toFixed(0)}q16-7 32 0t32 0" stroke="#c9f4ee" stroke-width="2.500" fill="none" style="animation-delay:-${(b*3).toFixed(1)}s"/>`)}
+<path stroke="#3a2a38" stroke-width="5" d="M640 566h620"/>${eggBun(660,562,.9)}${eggBun(752,566,1.05)}${eggBun(860,566,1.1)}${eggBun(975,568,1.2)}
+<g class="cn"><path fill="#3a2230" d="M-46 0c20 12 72 12 92 0l-8 12c-18 6-58 6-76 0z"/><path stroke="#3a2230" stroke-width="3" fill="none" d="M-18 8v12M18 8v12M-34 21h68"/><circle cx="-12" cy="-14" r="5.500" fill="#3a2230"/><path stroke="#3a2230" stroke-width="7" stroke-linecap="round" d="M-12-5v7"/><path stroke="#3a2230" stroke-width="2.500" d="M-8-7L8 14"/></g>
+<path fill="#f3d9a6" d="M0 800c120-70 300-96 470-60 60 14 90 36 110 60z"/><path stroke="#4a2d27" stroke-width="15" stroke-linecap="round" fill="none" d="M430 770C420 660 440 560 486 452"/><g transform="translate(486 450)"><g class="pm">${[-172,-140,-104,-62,-24,12].map((a,i)=>`<path fill="${i%2?'#1c5a4c':'#247060'}" d="M0 0C34-26 88-26 128 22 88 6 40 8 0 0z" transform="rotate(${a+14}) scale(${i>1&&i<4?.85:1} ${a<-90?-1:1})"/>`).join('')}<circle cx="4" cy="7" r="7" fill="#6b3f2c"/><circle cx="-8" cy="8" r="7" fill="#5a3325"/></g></g>`}];
+document.querySelectorAll('[data-egg]').forEach(b=>b.addEventListener('click',()=>{if(PLAYING)stopPlay();const d=$('egg');d.innerHTML=EGG.map(t=>`<div class="ek"><svg viewBox="${t.vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${t.svg()}</svg><h2>${t.n}</h2></div>`).join('')+'<button class="ex">Close</button>';d.showModal()}));
+$('egg').addEventListener('click',()=>$('egg').close());$('egg').addEventListener('close',()=>{$('egg').innerHTML=''});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('egg').open)return;peek.hidden=true;if(PLAYING)stopPlay();if(!$('pop').hidden){const m=popMode,t=POPTAB;closePop();(m==='cred'?$('pcred'):m==='pray'?($('pb').querySelector('[data-pray]')||$('cost')):t==='time'?$('clock'):$('cost')).focus()}});
 $('zin').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1.6);$('zout').onclick=()=>svg.transition().duration(300).call(zoom.scaleBy,1/1.6);$('zfit').onclick=()=>fitStage(600);if(geoOK())$('zloc').hidden=false;$('zloc').onclick=()=>{if(GWANT){if(GEO)fit([projE(GEO.ll)],-1);else geoOff()}else geoOn()};$('zloc').ondblclick=()=>geoOff();$('zhelp').onclick=()=>{if(!$('pop').hidden&&popMode==='help')closePop();else openPop('help')};
 const SHH={min:'98px',mid:'46%',max:'calc(100% - 104px)'};
 function setSheet(s){sheet=s;document.documentElement.style.setProperty('--sh',SHH[s]);document.documentElement.dataset.sh=s;const b=$('shb');if(b){const mn=s==='min';b.classList.toggle('up',mn);b.querySelector('span').textContent=mn?'Plan':'Map';b.setAttribute('aria-label',mn?'Open the plan':'Make the plan smaller to see the map')}}
