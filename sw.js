@@ -1,9 +1,9 @@
 // Offline support for Italy 27: the page and its data come from the network when there is signal
 // (so updates show up), and from this cache when there isn't. Images and libraries come from the cache first.
-const V = 'italy27-v2';
+const V = 'italy27-v3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'data/rome.json', 'data/europe.json', 'data/photos.json', 'data/pickup.json',
   'img/relief/eu.webp', 'img/relief/reg-l.webp', 'img/relief/reg-d.webp', 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js'];
-const EXTRA = ['data/naples.json', 'data/london.json', 'data/a1.json', 'data/bld-rome.json', 'data/bld-nap.json', 'img/relief/rome.webp', 'img/relief/nap.webp'];
+const EXTRA = ['data/naples.json', 'data/london.json', 'data/a1.json', 'data/bld-rome.json', 'data/bld-nap.json', 'img/relief/rome.webp', 'img/relief/nap2.webp', 'img/relief/vez.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
