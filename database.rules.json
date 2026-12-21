@@ -9,8 +9,8 @@
             ".validate": "newData.hasChildren(['n'])",
             "n": { ".validate": "newData.isString() && newData.val().length <= 24" },
             "at": { ".validate": "newData.isNumber()" },
-            "d": { "$day": { ".validate": "newData.isString() && newData.val().length <= 1500" } },
-            "v": { "$day": { ".validate": "newData.isString() && newData.val().length <= 1500" } },
+            "d": { ".validate": "newData.hasChildren()", "$day": { ".validate": "$day.matches(/^(thu|fri|sat|sun)$/) && newData.isString() && newData.val().length <= 1500" } },
+            "v": { ".validate": "newData.hasChildren()", "$day": { ".validate": "$day.matches(/^(thu|fri|sat|sun)$/) && newData.isString() && newData.val().length <= 1500" } },
             "$other": { ".validate": false }
           }
         }

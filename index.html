@@ -1126,7 +1126,7 @@ const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghij
 const dcopy=x=>JSON.parse(JSON.stringify(x));
 let GRP=String(LS.get('it27-group',''));if(!CODERE.test(GRP))GRP='';
 let MEID=String(LS.get('it27-id',''));if(!IDRE.test(MEID)){MEID=rnd(16);LS.set('it27-id',MEID)}
-let MYNAME=String(LS.get('it27-name','')).slice(0,24),MYV=LS.get('it27-votes',{})||{},PEOPLE={},GTREE={},GES=null,GSTATE='off',GSENT='',GBUSY=false,GPT=0,GSIG='',GLEAVE=0;
+let MYNAME=String(LS.get('it27-name','')).slice(0,24),MYV=LS.get('it27-votes',{})||{},PEOPLE={},GTREE={},GES=null,GSTATE='off',GSENT='',GBUSY=false,GPT=0,GSIG='',GLEAVE=0,NEWGRP='';
 const joined=()=>!!(GURL&&GRP&&MYNAME);
 const encAll=D=>{const o={};for(const st in DEF)o[st]=encDay(st,D[st]);return o};
 /* a vote for your own day follows it when you change it */
@@ -1170,7 +1170,8 @@ function setPM(m){stopPlay(true);EDIT=false;PM=m;view='plan';INS=null;
 if(m==='mine')DAY=MYDAY;else if(m==='agreed')DAY=agreedDays();else if(m==='peek'){DAY=dcopy(MYDAY);DAY[PEEK.st]=decDay(PEEK.st,PEEK.s).L||DAY[PEEK.st]}
 refresh();$('pb').scrollTop=0;if(DEF[stage]&&RD)fitStage(600)}
 function gotoGroup(st){if(PM!=='mine')setPM('mine');if(stage!==st)setStage(st);view='group';renderPanel();slideIn(0);buildMarkers(false);if(innerWidth<=720)setSheet('max')}
-function takeJoin(){const m=/^#join=([a-z0-9]{20,40})$/.exec(location.hash);if(!m)return false;if(m[1]!==GRP){GRP=m[1];LS.set('it27-group',GRP);GTREE={};PEOPLE={};GSENT=''}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}
+function takeJoin(){const m=/^#join=([a-z0-9]{20,40})$/.exec(location.hash);if(!m)return false;/* someone already in a group is asked first, so a stray link can't move them or collect their plan */if(GRP&&MYNAME&&m[1]!==GRP)NEWGRP=m[1];else if(m[1]!==GRP){GRP=m[1];LS.set('it27-group',GRP);GTREE={};PEOPLE={};GSENT=''}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}
+function gswitch(yes){if(yes&&NEWGRP){gclose();GRP=NEWGRP;LS.set('it27-group',GRP);MYNAME='';MYV={};LS.set('it27-name','');LS.set('it27-votes',{});PEOPLE={};GTREE={};GSENT='';gconnect()}NEWGRP='';renderPanel()}
 function gjoin(name){name=String(name).trim().slice(0,24);if(!name)return;if(!GRP){GRP=rnd(24);LS.set('it27-group',GRP)}MYNAME=name;LS.set('it27-name',name);GSENT='';if(!GES)gconnect();gpush();renderPanel();toast(`You’re in, ${name}. Press Invite to bring the others.`)}
 /* the same person on a second phone takes their name back, with their days and votes */
 function gclaim(id){const p=PEOPLE[id];if(!p)return;MEID=id;LS.set('it27-id',id);MYNAME=p.n;LS.set('it27-name',p.n);MYV=Object.assign({},p.v);LS.set('it27-votes',MYV);UNDO={all:dcopy(MYDAY)};for(const st in DEF){const r=p.d[st]&&decDay(st,p.d[st]);if(r&&r.L)MYDAY[st]=r.L}GSENT='';WASENC=encAll(MYDAY);save();refresh();toast('Welcome back. Your days are loaded.',1)}
@@ -1194,7 +1195,8 @@ return`<article class="vc${lead?' lead':''}" data-v="${esc(v.s)}"><h3><span>${ti
 <div class="vbar"><i style="--f:${R.n?v.votes.length/R.n:0}"></i></div><p class="note">${v.votes.length?`${v.votes.length} ${v.votes.length===1?'vote':'votes'} out of ${R.n}: ${esc(v.votes.map(x=>x===MEID?'you':M[x].n).join(', '))}`:'No votes yet'}</p>${diff}
 <details${i?'':' open'}><summary>${P.rows.filter(r=>r.type==='stop').length} stops, ${hm(P.start)} to ${hm(P.end)}</summary><ol>${stops}</ol></details>
 <div class="row"><button class="btn${voted?'':' ghost'}" data-gvote="${esc(v.s)}" aria-pressed="${voted}">${voted?'✓ Your vote':'Vote for this'}</button><button class="btn ghost" data-glook="${esc(v.s)}">See it on the map</button>${same?'':`<button class="btn ghost" data-guse="${esc(v.s)}">Use as mine</button>`}</div></article>`}
-function groupBody(){if(!GRP)return`<div class="gcard"><h3>Plan it with your mates</h3><p>Everyone builds their own days. You see each other’s here, vote day by day, and the winners make the trip.</p>${nameForm('Start our group')}<p class="note">Got an invite link from a mate? Open that link instead and you’ll join theirs.</p></div>`;
+function groupBody(){if(NEWGRP)return`<div class="gcard"><h3>Switch to another group?</h3><p>That invite link is for a different group from the one you’re in. If you switch, you’ll add your name again and the new group will see your days. Only switch if you know who sent it.</p><div class="row"><button class="btn" data-gswitch>Switch groups</button><button class="btn ghost" data-gstay>Stay in mine</button></div></div>`;
+if(!GRP)return`<div class="gcard"><h3>Plan it with your mates</h3><p>Everyone builds their own days. You see each other’s here, vote day by day, and the winners make the trip.</p>${nameForm('Start our group')}<p class="note">Got an invite link from a mate? Open that link instead and you’ll join theirs.</p></div>`;
 if(!MYNAME){const L=Object.entries(PEOPLE);return`<div class="gcard"><h3>Join the group</h3><p>Add your name so the others know whose plan is whose.</p>${nameForm('Join')}${L.length?`<p class="note">Already joined on another phone? Tap your name.</p><div class="who">${L.map(([id,p])=>`<button class="pill" data-gclaim="${id}">${esc(p.n)}</button>`).join('')}</div>`:''}</div>`}
 const M=members(),ids=Object.keys(M),R=verdict(stage,M);
 let h=`<div class="ghead"><div class="who">${ids.map(id=>`<span class="pill">${esc(id===MEID?M[id].n+' (you)':M[id].n)}</span>`).join('')}</div><button class="btn" data-ginvite>Invite</button></div>`;
@@ -1532,6 +1534,8 @@ if(q('[data-gagreed]')){setPM('agreed');return}
 if(q('[data-gkeep]')){gkeep();return}
 if(q('[data-gback]')){gback();return}
 if(q('[data-gleave]')){gleave();return}
+if(q('[data-gswitch]')){gswitch(true);return}
+if(q('[data-gstay]')){gswitch(false);return}
 if(b=q('[data-gclaim]')){gclaim(b.dataset.gclaim);return}
 if(b=q('[data-gday]')){gotoGroup(b.dataset.gday);return}
 if(q('[data-clear]')){clearDay(false);return}
