@@ -4,6 +4,12 @@ Interactive trip planner for four days in Rome with a day trip to Naples, 21 to 
 
 Open the site, pick a day, and change the plan: stops, how you get between them, how long you stay. Times, walking and money update as you go. Edits save in your own browser. You can plan straight from the map: right-click a dot (press and hold on a phone) to add or remove it, or press Add from the map to hide the list and see your day along the bottom.
 
+## Around the map
+
+- Walks follow the streets on the map and say how hilly they are. Where the map has no path, the time is an estimate.
+- Under Filters: Open late (by listed hours only), 3D view, photo pins and metro lines. Tapping a metro line lists its stations.
+- On the Trip page: show prices in pounds or euros, and plan who sleeps where at the Airbnb.
+
 ## Planning as a group
 
 Once a database is connected, each day gets a Group tab. Start a group, send the invite link, and everyone sees each other's days and votes on them. The most voted version of each day makes up the group's trip.
@@ -17,4 +23,4 @@ Setup, once:
 
 Nobody can list the groups. Only people with the invite link can read or change a group's plans, so treat the link like a password.
 
-Map data © OpenStreetMap contributors. Photos from Wikimedia Commons; credits are listed in the app under "Photo credits".
+Map data © OpenStreetMap contributors. Height data from Open-Meteo. Photos from Wikimedia Commons; credits are listed in the app under "Photo credits".
