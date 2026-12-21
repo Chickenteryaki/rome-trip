@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "trips": {
+      "$code": {
+        ".read": "$code.length >= 20",
+        "people": {
+          "$id": {
+            ".write": "$code.length >= 20 && $id.length >= 8 && $id.length <= 40",
+            ".validate": "newData.hasChildren(['n'])",
+            "n": { ".validate": "newData.isString() && newData.val().length <= 24" },
+            "at": { ".validate": "newData.isNumber()" },
+            "d": { "$day": { ".validate": "newData.isString() && newData.val().length <= 1500" } },
+            "v": { "$day": { ".validate": "newData.isString() && newData.val().length <= 1500" } },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

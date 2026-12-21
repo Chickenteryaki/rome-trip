@@ -4,4 +4,17 @@ Interactive trip planner for four days in Rome with a day trip to Naples, 21 to 
 
 Open the site, pick a day, and change the plan: stops, how you get between them, how long you stay. Times, walking and money update as you go. Edits save in your own browser.
 
+## Planning as a group
+
+Once a database is connected, each day gets a Group tab. Start a group, send the invite link, and everyone sees each other's days and votes on them. The most voted version of each day makes up the group's trip.
+
+Setup, once:
+
+1. At console.firebase.google.com, create a project (Google Analytics off).
+2. Build, then Realtime Database, then Create database. Pick the Belgium (europe-west1) location and locked mode.
+3. On the Rules tab, replace the text with `database.rules.json` and press Publish.
+4. Copy the database address from the Data tab into `FBDB` in `index.html`.
+
+Nobody can list the groups. Only people with the invite link can read or change a group's plans, so treat the link like a password.
+
 Map data © OpenStreetMap contributors. Photos from Wikimedia Commons; credits are listed in the app under "Photo credits".
