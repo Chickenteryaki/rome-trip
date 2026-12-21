@@ -2,7 +2,7 @@
 
 Interactive trip planner for four days in Rome with a day trip to Naples, 21 to 24 January 2027.
 
-Open the site, pick a day, and change the plan: stops, how you get between them, how long you stay. Times, walking and money update as you go. Edits save in your own browser.
+Open the site, pick a day, and change the plan: stops, how you get between them, how long you stay. Times, walking and money update as you go. Edits save in your own browser. You can plan straight from the map: right-click a dot (press and hold on a phone) to add or remove it, or press Add from the map to hide the list and see your day along the bottom.
 
 ## Planning as a group
 
