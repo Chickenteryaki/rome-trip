@@ -6,8 +6,12 @@ Open the site, pick a day, and change the plan: stops, how you get between them,
 
 ## Around the map
 
-- Walks follow the streets on the map and say how hilly they are. Where the map has no path, the time is an estimate.
-- Under Filters: Open late (by listed hours only), 3D view, photo pins and metro lines. Tapping a metro line lists its stations.
+- Walks follow the streets on the map and say how hilly they are. Every 10 m of climbing adds a minute. Where the map has no path, the time is an estimate.
+- Drives and taxis are drawn along the roads. One-way streets aren't in the map, so open Route when you're driving.
+- Metro rides are worked out line by line, with where to change. Airport buses use the timetables read on 22 December 2026, so check them again before you travel.
+- Opening hours were checked in December 2026. "(approx.)" means they come from a listing and not from the place itself, so look again before you go.
+- Under Show on map: Open late (by listed hours only), 3D view, photo pins and metro lines. Tapping a metro line lists its stations.
+- During the trip the page opens on the right day by itself and says when to leave for the next stop.
 - On the Trip page: show prices in pounds or euros, and plan who sleeps where at the Airbnb.
 
 ## Planning as a group
